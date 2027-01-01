@@ -47,5 +47,10 @@ footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-bottom: 1
   .hero .say { padding-bottom: 0; }
   .row:nth-of-type(even) > :first-child { order: 0; }
 }
-.lang { margin-left: auto; font-weight: 400; }
+.langs { margin-left: auto; flex: none; display: flex; border: 1px solid #fff; border-radius: 8px; overflow: hidden; font-size: .95rem; }
+.langs > * { padding: .25rem .8rem; }
+.langs a { font-weight: 400; text-decoration: none; }
+.langs a:hover { background: #ffffff26; }
+.langs strong { background: #fff; color: #0b4f4a; }
+.langs :focus-visible { outline-offset: -3px; }
 .after { margin-top: 2.7rem; }
