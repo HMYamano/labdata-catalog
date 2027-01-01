@@ -2,9 +2,11 @@
 
 import json
 import shutil
+import socket
 import threading
 import time
 from pathlib import Path
+from unittest import mock
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -132,3 +134,19 @@ class SamePartsTest(SimpleTestCase):
         core = (Path(settings.BASE_DIR) / "catalog/static/catalog/scan-core.js").read_text(encoding="utf-8")
         names = set(re.findall(r"'([^']+)'", core[core.index("new Set(["):core.index("]);")]))
         self.assertEqual(names, local_scan.scanner().EXCLUDED)
+
+
+class StartServerTest(SimpleTestCase):
+    def test_T13_start_does_not_ask_the_network_for_a_name(self):
+        """自分の番号の名前を問い合わせると、Macは周りの機器を探す許可を求め、答えるまでアプリが始まらない。"""
+        import desktop
+
+        asked = []
+        with mock.patch.object(socket, "getfqdn", lambda *a: asked.append(a) or "x"), \
+                mock.patch.object(socket, "gethostbyaddr", lambda *a: asked.append(a) or ("x", [], [])):
+            server, url = desktop.start_server()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.assertEqual(asked, [])
+        self.assertEqual(url, f"http://127.0.0.1:{server.server_port}")
+        self.assertEqual(server.base_environ["SERVER_NAME"], "127.0.0.1")

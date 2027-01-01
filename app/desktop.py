@@ -9,6 +9,7 @@ HDDの読み取りは、この中でだけ使える。DBは、いつもの data/
 import ctypes
 import os
 import queue
+import socketserver
 import subprocess
 import sys
 import threading
@@ -95,7 +96,14 @@ def start_server():
     from django.core.servers.basehttp import ThreadedWSGIServer, WSGIRequestHandler
     from django.core.wsgi import get_wsgi_application
 
-    server = ThreadedWSGIServer(("127.0.0.1", 0), WSGIRequestHandler)
+    class Server(ThreadedWSGIServer):
+        def server_bind(self):
+            """もとの処理は、自分の番号の名前をネットワークに問い合わせる。要らないので行わない。"""
+            socketserver.TCPServer.server_bind(self)
+            self.server_name, self.server_port = self.server_address[:2]
+            self.setup_environ()
+
+    server = Server(("127.0.0.1", 0), WSGIRequestHandler)
     server.daemon_threads = True
     server.set_app(get_wsgi_application())
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -131,6 +139,8 @@ def open_window(edge: Path, url: str, profile: Path) -> subprocess.Popen:
     return subprocess.Popen([
         str(edge), f"--app={url}", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-sync",
         "--disable-extensions", "--disable-background-mode", "--disable-background-networking", "--disable-component-update",
+        # Macでは、ブラウザが周りの機器（テレビなど）を探すと、このアプリへの許可を求める窓が出る。使わないので止める
+        *(["--disable-features=MediaRouter,DialMediaRouteProvider"] if MAC else []),
         "--window-size=1280,900"], env=env)
 
 
