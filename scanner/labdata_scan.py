@@ -2,7 +2,7 @@
 
 - 読むのは、場所（選んだフォルダから数えたもの）、サイズ、更新日時だけ。ファイルの中身は開かない。
 - HDDには何も書き込まない。通信もしない。Python付属の部品だけを使う。
-- Edgeでは読めない、長いパスのフォルダも読める。
+- Edgeでは読めない、長いパスのフォルダも読める。Windowsのほか、Macでも動く（決定022）。
 
 起動：リポジトリの最上位の scanner.cmd をダブルクリックする。
 画面を使わない場合：uv run --locked python scanner/labdata_scan.py <フォルダ> [--out 保存先]
@@ -12,9 +12,12 @@ import argparse
 import json
 import os
 import queue
+import re
 import sys
 import threading
 import time
+import unicodedata
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -26,6 +29,10 @@ except ImportError:  # 画面の部品がない環境では、コマンドだけ
 
 DEFAULT_OUT = Path.home() / "labdata-lists"  # 同期されることが多い「ドキュメント」は避ける
 PROBE_SECONDS = 0.5
+MAC = sys.platform == "darwin"
+SHORT = 250  # これより長い場所は、1段ずつ開く（Macは約1,024バイトまで。名前1つは最大で約765バイト）
+# Macが「が」を「か」と濁点に分けるときに、分けない文字。これ以外をまとめ直す
+JOINED = re.compile("[^\u2000-\u2fff\uf900-\ufaff\U0002f800-\U0002fa1f]+")
 # OSの管理ファイル（仕様書第3節）。app/catalog/static/catalog/scan-core.js と同じ
 EXCLUDED = {"system volume information", "$recycle.bin", "recycler", "thumbs.db", "ehthumbs.db", "desktop.ini",
             ".ds_store", ".spotlight-v100", ".trashes", ".fseventsd", ".temporaryitems", ".documentrevisions-v100"}
@@ -73,6 +80,31 @@ def _bad_name(name: str) -> bool:
     return any(c < " " or "\ud800" <= c <= "\udfff" for c in name)
 
 
+def same_name(name: str) -> str:
+    """Macで分かれた濁点などを、Windowsで読んだときと同じ形にまとめる。"""
+    return JOINED.sub(lambda m: unicodedata.normalize("NFC", m[0]), name) if MAC else name
+
+
+@contextmanager
+def _entries(root: str, rel: str):
+    """フォルダの中を読む。Windows以外で長い場所は、上から1段ずつ開いて、長さの制限を避ける。"""
+    path = os.path.join(root, rel.replace("/", os.sep)) if rel else root
+    if os.name == "nt" or len(os.fsencode(path)) <= SHORT:
+        with os.scandir(path) as found:
+            yield found
+        return
+    at = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for name in filter(None, rel.split("/")):
+            inner = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=at)
+            os.close(at)
+            at = inner
+        with os.scandir(at) as found:
+            yield found
+    finally:
+        os.close(at)
+
+
 def scan(folder, on_progress=lambda r: None, should_stop=lambda: False) -> Result:
     root = _long(folder)
     r = Result(created=int(time.time() * 1000))
@@ -93,18 +125,19 @@ def scan(folder, on_progress=lambda r: None, should_stop=lambda: False) -> Resul
             probed = time.monotonic()
 
     check_root()
-    stack = [""]
+    stack = [("", "")]  # 読むときの場所と、一覧に書く場所
     while stack:
-        rel = stack.pop()
+        real, rel = stack.pop()
         try:
-            with os.scandir(os.path.join(root, rel.replace("/", os.sep)) if rel else root) as entries:
+            with _entries(root, real) as entries:
                 for entry in entries:
                     if should_stop():
                         raise Stopped
                     if entry.name.lower() in EXCLUDED:
                         r.excluded += 1
                         continue
-                    path = f"{rel}/{entry.name}" if rel else entry.name
+                    name = same_name(entry.name)
+                    path = f"{rel}/{name}" if rel else name
                     if entry.is_symlink() or entry.is_junction():  # リンクの先はたどらない
                         r.links += 1
                         continue
@@ -115,7 +148,7 @@ def scan(folder, on_progress=lambda r: None, should_stop=lambda: False) -> Resul
                         continue
                     if is_folder:
                         r.folders += 1
-                        stack.append(path)
+                        stack.append((f"{real}/{entry.name}" if real else entry.name, path))
                     else:
                         try:
                             st = entry.stat(follow_symlinks=False)

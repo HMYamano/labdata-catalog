@@ -17,6 +17,7 @@ from unittest import mock
 
 import desktop
 
+from . import longpath
 from .edge import EDGE, Edge
 from .server import APP, GENERATED
 
@@ -30,14 +31,11 @@ class DesktopTest(unittest.TestCase):
         self.src = self.dir / "ひみつの起点"
         self.deep = "/".join(["とても長いフォルダの名前" * 4] * 9) + "/深いところ.tif"
         for rel in (self.deep, "JO15/run03.TIF"):
-            p = "\\\\?\\" + str(self.src) + "\\" + rel.replace("/", "\\")
-            os.makedirs(os.path.dirname(p))
-            with open(p, "wb") as f:
-                f.write(b"abc")
+            longpath.write(self.src, rel)
         self.addCleanup(lambda: Edge.wait_for(self.removed, "一時フォルダの片付け", 15))
 
     def removed(self):
-        shutil.rmtree("\\\\?\\" + str(self.dir), ignore_errors=True)
+        longpath.remove(self.dir, ignore_errors=True)
         return not self.dir.exists()
 
     def test_T03_choose_read_check_and_register_in_one_window(self):
@@ -73,7 +71,7 @@ class DesktopTest(unittest.TestCase):
         e.click("#send")
         e.wait("!document.getElementById('step-done').hidden")
         sent = json.dumps([r.get("postData", "") for r in e.requests()], ensure_ascii=False)
-        for word in ("ひみつの起点", "C:"):
+        for word in ("ひみつの起点", str(APP.parent)[:9]):
             self.assertNotIn(word, sent)
         self.assertTrue(all(r["url"].startswith((url, "blob:")) for r in e.requests()))
         e.go(url + "/")
@@ -109,6 +107,30 @@ class WindowTest(unittest.TestCase):
         again = desktop.lock(path)
         self.assertIsNotNone(again)
         again.close()
+
+    def test_C5_mac_panel_opens_again_and_quits(self):
+        """Macは窓を閉じてもブラウザが終わらないため、小さな窓で開き直しと終了を行う（決定022）。"""
+        root = tkinter.Tk()
+        self.addCleanup(root.destroy)
+        root.withdraw()
+        calls = []
+        panel = desktop.Panel(root, lambda: calls.append("open"), lambda: calls.append("quit"))
+        panel.again.invoke()
+        panel.end.invoke()
+        root.tk.call(root.protocol("WM_DELETE_WINDOW"))  # 窓の閉じるボタン
+        self.assertEqual(calls, ["open", "quit", "quit"])
+
+    def test_C5_browser_is_started_again_only_when_it_is_gone(self):
+        first, later = mock.Mock(), mock.Mock()
+        first.poll.return_value = None
+        opened = [first, later]
+        browser = desktop.Browser(lambda: opened.pop(0))
+        browser.open()
+        browser.open()  # 動いているブラウザが、新しい窓を受け持つ
+        browser.close()
+        first.terminate.assert_called_once()
+        later.terminate.assert_not_called()
+        self.assertEqual(opened, [])
 
     def test_T19_restarted_edge_is_not_taken_as_a_closed_window(self):
         """インストーラーから開くと、Edgeは自分を起動し直し、最初のプロセスがすぐ終わる。窓が残っていれば、アプリを終わらせない。"""

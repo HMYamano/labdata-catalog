@@ -70,7 +70,9 @@ class LanguageTest(AppTestCase):
         cookie = r.cookies["django_language"]
         self.assertTrue(cookie["httponly"] and cookie["samesite"] == "Strict" and int(cookie["max-age"]) > 86400 * 300)
         self.assertIn('<html lang="en">', c.get("/hdds", HTTP_ACCEPT_LANGUAGE="ja").content.decode())
+        self.assertIn('lang="ja">日本語</button>', c.get("/").content.decode())  # その言語を読む人に分かる名前で出す
         c.post("/language", {"language": "ja", "next": "/"})
+        self.assertIn('lang="en">English</button>', c.get("/").content.decode())
         self.assertIn('<html lang="ja">', c.get("/hdds", **EN).content.decode())
         self.assertEqual(c.post("/language", {"language": "en", "next": "https://example.com/"})["Location"], "/")  # 外へは移らない
         self.assertEqual(Client(enforce_csrf_checks=True).post("/language", {"language": "en"}).status_code, 403)

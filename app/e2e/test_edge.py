@@ -10,12 +10,12 @@
 
 import json
 import os
-import shutil
 import sys
 import unicodedata
 import unittest
 from pathlib import Path
 
+from . import longpath
 from .edge import EDGE, Edge
 from .server import APP, Server
 
@@ -212,11 +212,8 @@ class EdgeTest(unittest.TestCase):
         src = self.server.dir / "ひみつの起点"
         deep = "/".join(["とても長いフォルダの名前" * 4] * 9) + "/深いところ.tif"
         for rel in (deep, "JO15/run03.TIF"):
-            p = "\\\\?\\" + str(src) + "\\" + rel.replace("/", "\\")
-            os.makedirs(os.path.dirname(p))
-            with open(p, "wb") as f:
-                f.write("極秘の中身".encode())
-        self.addCleanup(shutil.rmtree, "\\\\?\\" + str(src))
+            longpath.write(src, rel, "極秘の中身".encode())
+        self.addCleanup(longpath.remove, src)
         path = labdata_scan.save(labdata_scan.scan(src), src, self.server.dir / "lists")
         code = self.new_hdd("スキャナーの確認")
         e.events.clear()
@@ -231,7 +228,7 @@ class EdgeTest(unittest.TestCase):
         e.click("#send")
         e.wait("!document.getElementById('step-done').hidden")
         bodies = json.dumps(self.sent(), ensure_ascii=False)
-        for word in ("極秘", "ひみつの起点", "C:"):
+        for word in ("極秘", "ひみつの起点", str(src)[:9]):
             self.assertNotIn(word, bodies)
         self.assertEqual(self.search("深いところ", code), [deep])
 

@@ -1,5 +1,6 @@
 """運用担当者の画面：最初の設定、履歴、書き出し、バックアップと復元、共有。"""
 
+import os
 from datetime import datetime
 
 from django.conf import settings
@@ -128,6 +129,7 @@ def backup_page(request):
         "error": error, "last_error": words.show(status.get("error", "")), "secret": secret, "config": config, "status": status, "problems": backup.problems(),
         "last": datetime.fromisoformat(status["last_success"]) if status.get("last_success") else None,
         "tried": datetime.fromisoformat(status["last_try"]) if status.get("last_try") else None,
+        "example": r"E:\labdata-backup" if os.name == "nt" else "/Volumes/USB/labdata-backup",
         "same_drive": backup.same_drive(), "kinds": _with_names(status.get("kinds"))})
 
 

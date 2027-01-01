@@ -1,6 +1,7 @@
 """デスクトップアプリ（決定013）。labdata.cmd から起動する。
 
 このPCの中だけで使えるサーバーを動かし、Edgeの「アプリ用の窓」で開く。窓を閉じると、このサーバーも終わる。
+Macでは、EdgeかGoogle Chromeの窓で開く。窓を閉じてもブラウザが終わらないため、小さな窓の「終了」で終わる（決定022）。
 ほかの人への共有は、別のプロセス（share_server.py）が受け持ち、窓を閉じても続く（決定014）。
 HDDの読み取りは、この中でだけ使える。DBは、いつもの data/ を使う。
 """
@@ -17,11 +18,24 @@ from pathlib import Path
 from filelock import lock
 
 ROOT = Path(__file__).resolve().parent.parent
-JAPANESE = os.name != "nt" or ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x11  # Windowsの表示の言語
+MAC = sys.platform == "darwin"
+
+
+def _japanese() -> bool:
+    """パソコンの表示の言語が日本語か。"""
+    if os.name == "nt":
+        return ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x11
+    if MAC:
+        r = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True)
+        return r.returncode != 0 or r.stdout.split("(", 1)[-1].strip().strip('"').startswith("ja")
+    return True
+
+
+JAPANESE = _japanese()
 
 
 def say(ja: str, en: str) -> str:
-    """画面（Django）の外で出す知らせ。画面の言語とは別に、Windowsの言語に合わせる（決定021）。"""
+    """画面（Django）の外で出す知らせ。画面の言語とは別に、パソコンの言語に合わせる（決定021）。"""
     return ja if JAPANESE else en
 
 
@@ -29,6 +43,9 @@ TITLE = say("ラボのデータ管理システム", "Lab Data Catalog")
 CLOSE_SECONDS = 1.5  # Edgeがいない状態がこれだけ続いたら、窓が閉じたとみなす
 EDGE = [Path(os.environ.get(v, "C:/none")) / "Microsoft/Edge/Application/msedge.exe"
         for v in ("ProgramFiles(x86)", "ProgramFiles")]
+if MAC:
+    EDGE = [place / f"{name}.app/Contents/MacOS/{name}" for name in ("Microsoft Edge", "Google Chrome")
+            for place in (Path("/Applications"), Path.home() / "Applications")]
 
 
 def prepare() -> None:
@@ -137,11 +154,53 @@ def close_watcher(process, profile: Path):
     return closed
 
 
+class Browser:
+    """Macで、窓を開き、終わるときに閉じる。動いているブラウザがあれば、それが新しい窓を受け持つ。"""
+
+    def __init__(self, start):
+        self.start, self.process, self.extra = start, None, None
+
+    def open(self) -> None:
+        if self.process is None or self.process.poll() is not None:
+            self.process = self.start()
+        else:
+            self.extra = self.start()  # 動いているブラウザに頼むと、すぐ終わる
+
+    def close(self) -> None:
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+
+
+class Panel:
+    """Macで出す小さな窓。アプリが動いていることを示し、画面の開き直しと終了を行う。"""
+
+    def __init__(self, root, reopen, leave):
+        from tkinter import ttk
+
+        root.title(TITLE)
+        root.resizable(False, False)
+        box = ttk.Frame(root, padding=20)
+        box.pack()
+        ttk.Label(box, text=say("アプリが動いています。画面を閉じても、ここから開き直せます。",
+                                "The app is running. If you close its window, you can open it again here.")).pack(anchor="w", pady=(0, 14))
+        self.again = ttk.Button(box, text=say("画面を開く", "Open the window"), command=reopen)
+        self.end = ttk.Button(box, text=say("終了", "Quit"), command=leave)
+        self.again.pack(side="left")
+        self.end.pack(side="left", padx=8)
+        root.protocol("WM_DELETE_WINDOW", leave)
+        if MAC:  # メニューの「終了」と、Dockのアイコンを押したとき
+            root.createcommand("::tk::mac::Quit", leave)
+            root.createcommand("::tk::mac::ReopenApplication", reopen)
+
+
 def main() -> int:
     import tkinter as tk
     from tkinter import filedialog, messagebox
 
-    ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    if os.name == "nt":
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    else:
+        os.umask(0o077)  # データを、このパソコンのほかの利用者に読ませない
     root = tk.Tk()
     root.withdraw()
     root.attributes("-topmost", True)  # 知らせやフォルダ選択の窓が、ほかの窓の後ろに隠れないようにする
@@ -149,7 +208,8 @@ def main() -> int:
     try:
         edge = next((p for p in EDGE if p.exists()), None)
         if edge is None:
-            messagebox.showerror(TITLE, say("Microsoft Edgeが見つかりません。", "Microsoft Edge was not found."))
+            messagebox.showerror(TITLE, say("Google ChromeかMicrosoft Edgeを入れてください。", "Install Google Chrome or Microsoft Edge.") if MAC
+                                 else say("Microsoft Edgeが見つかりません。", "Microsoft Edge was not found."))
             return 1
         data = Path(os.environ.get("LABDATA_DATA_DIR") or ROOT / "data")
         held = lock(data / "desktop.lock")
@@ -163,10 +223,22 @@ def main() -> int:
         backup.watch()
 
         def ask():
+            if MAC:  # ブラウザの後ろに隠れないように、前に出す
+                root.lift()
+                root.focus_force()
             return filedialog.askdirectory(parent=root, mustexist=True, title=say("読み取るHDDかフォルダを選ぶ", "Choose the HDD or folder to read"))
 
         local_scan.picker = Picker(root, ask)
         server, url = start_server()
+        if MAC:
+            browser = Browser(lambda: open_window(edge, ticket_url(url), data / "edge"))
+            Panel(root, browser.open, root.quit)
+            root.deiconify()
+            browser.open()
+            root.mainloop()
+            browser.close()
+            server.shutdown()
+            return 0
         closed = close_watcher(open_window(edge, ticket_url(url), data / "edge"), data / "edge")
 
         def watch():

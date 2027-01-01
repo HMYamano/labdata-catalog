@@ -12,6 +12,7 @@ from pathlib import Path
 
 CANDIDATES = [Path(os.environ.get(v, "C:/none")) / "Microsoft/Edge/Application/msedge.exe"
               for v in ("ProgramFiles(x86)", "ProgramFiles")]
+CANDIDATES += [Path(f"/Applications/{n}.app/Contents/MacOS/{n}") for n in ("Microsoft Edge", "Google Chrome")]  # Mac（決定022）
 EDGE = next((p for p in CANDIDATES if p.exists()), None)
 
 
@@ -36,6 +37,12 @@ class Edge:
         port = int(self.wait_for(started, "Edgeの起動")[0])
         targets = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=10))
         path = next(t for t in targets if t["type"] == "page")["webSocketDebuggerUrl"].split(str(port), 1)[1]
+        self.connect(port, path)
+        for domain in ("Page", "Runtime", "Network", "Log"):
+            self.call(f"{domain}.enable")
+
+    def connect(self, port: int, path: str) -> None:
+        """ブラウザとの間に、命令を送る通り道（WebSocket）を作る。"""
         self.sock = socket.create_connection(("127.0.0.1", port), timeout=60)
         self.sock.sendall((f"GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                            f"Sec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\n"
@@ -45,8 +52,6 @@ class Edge:
             pass
         self.last_id = 0
         self.events = []
-        for domain in ("Page", "Runtime", "Network", "Log"):
-            self.call(f"{domain}.enable")
 
     @staticmethod
     def wait_for(condition, what: str, seconds: float = 30):
@@ -63,7 +68,9 @@ class Edge:
         n = len(data)
         head = bytes([0x81]) + (bytes([0x80 | n]) if n < 126 else bytes([0x80 | 126]) + struct.pack(">H", n)
                                 if n < 65536 else bytes([0x80 | 127]) + struct.pack(">Q", n))
-        self.sock.sendall(head + bytes(4) + data)  # マスクは0（自分のPCの中の通信のため）
+        mask = os.urandom(4)
+        key = (mask * (n // 4 + 1))[:n]
+        self.sock.sendall(head + mask + (int.from_bytes(data) ^ int.from_bytes(key)).to_bytes(n))
 
     def _receive(self) -> dict:
         data = b""
@@ -140,9 +147,12 @@ class Edge:
         return found + [e["params"]["entry"]["text"] for e in self.events
                         if e.get("method") == "Log.entryAdded" and e["params"]["entry"]["source"] in ("security", "violation")]
 
+    def quit(self) -> None:
+        self.call("Browser.close")
+
     def close(self) -> None:
         try:
-            self.call("Browser.close")
+            self.quit()
         except (AssertionError, OSError, ValueError):
             pass
         self.sock.close()

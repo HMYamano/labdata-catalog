@@ -136,15 +136,24 @@ def _age(text) -> timedelta | None:
 def set_destination(text: str) -> None:
     path = Path(text.strip().strip('"'))
     if not path.is_absolute() or not path.is_dir():
-        raise BackupError(tr("保存先のフォルダが見つかりません。つないだ媒体の中に作ったフォルダを、C:\\…やE:\\…の形で入力してください。"))
-    if path.resolve().is_relative_to(Path(settings.DATA_DIR).resolve()) or path.parent == path:
+        raise BackupError(tr("保存先のフォルダが見つかりません。つないだ媒体の中に作ったフォルダを、C:\\…やE:\\…の形で入力してください。") if os.name == "nt"
+                          else tr("保存先のフォルダが見つかりません。つないだ媒体の中に作ったフォルダを、/Volumes/…の形で入力してください。"))
+    if path.resolve().is_relative_to(Path(settings.DATA_DIR).resolve()) or path.parent == path or os.path.ismount(path):
         raise BackupError(tr("アプリのデータの中や、ドライブの一番上は選べません。別の媒体に、保存用のフォルダを作ってください。"))
     _save("config.json", {**config(), "destination": str(path)})
 
 
+def _device(path: str):
+    """その場所がある媒体の番号。外してあるときは None。"""
+    try:
+        return os.stat(path).st_dev
+    except OSError:
+        return None
+
+
 def same_drive() -> bool:
     where = config().get("destination")
-    return bool(where) and Path(where).drive.lower() == Path(settings.DATA_DIR).resolve().drive.lower()
+    return bool(where) and _device(where) == _device(str(settings.DATA_DIR))
 
 
 def new_recovery_key() -> str:

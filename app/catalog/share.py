@@ -25,6 +25,9 @@ from . import words
 
 WARN_DAYS = 30
 START_SECONDS = 20
+# 別のプログラムとして、切り離して起動する指定
+APART = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW} if os.name == "nt"
+         else {"start_new_session": True})
 _HOST = re.compile(r"(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*")
 
 
@@ -37,7 +40,7 @@ class Certificate:
     problem: str = ""
     not_after: datetime | None = None
     expired: bool = False
-    trusted: bool = False  # このパソコンのWindowsが信頼しているか
+    trusted: bool = False  # このパソコンが信頼しているか
 
     @property
     def days(self) -> int | None:
@@ -240,8 +243,7 @@ def start() -> dict:
     env.update(LABDATA_SHARE="1", LABDATA_DATA_DIR=str(settings.DATA_DIR))
     # 窓を閉じても続くように、切り離して動かす
     process = subprocess.Popen(
-        [sys.executable, "-B", str(settings.BASE_DIR / "share_server.py")], env=env, close_fds=True,
-        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW,
+        [sys.executable, "-B", str(settings.BASE_DIR / "share_server.py")], env=env, close_fds=True, **APART,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     end = time.monotonic() + START_SECONDS
     while time.monotonic() < end:

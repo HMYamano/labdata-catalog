@@ -41,7 +41,7 @@
   <h2>{% translate "1 保存先" %}</h2>
   <p class="hint">{% translate "USBメモリなど、このパソコンとは別の媒体に作ったフォルダ。研究データの入ったHDDは使わないでください。少なくとも1つは、取り外して別の場所に置きます。" %}</p>
   <form method="post" class="fields" id="backup-folder">{% csrf_token %}
-    <label>{% translate "フォルダ" %} <input name="destination" value="{{ config.destination }}" placeholder="E:\labdata-backup" autocomplete="off" required></label>
+    <label>{% translate "フォルダ" %} <input name="destination" value="{{ config.destination }}" placeholder="{{ example }}" autocomplete="off" required></label>
     <label>{% translate "あなたのパスワード" %} <input name="password" type="password" autocomplete="current-password" required></label>
     <button name="action" value="folder">{% translate "保存先を決める" %}</button>
   </form>

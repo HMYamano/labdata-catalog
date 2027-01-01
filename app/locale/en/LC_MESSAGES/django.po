@@ -635,6 +635,9 @@ msgstr "Could not write to the backup location. Check that the media is connecte
 msgid "保存先のフォルダが見つかりません。つないだ媒体の中に作ったフォルダを、C:\\…やE:\\…の形で入力してください。"
 msgstr "The backup folder was not found. Enter a folder you created on the connected media, in the form C:\\… or E:\\…."
 
+msgid "保存先のフォルダが見つかりません。つないだ媒体の中に作ったフォルダを、/Volumes/…の形で入力してください。"
+msgstr "The backup folder was not found. Enter a folder you created on the connected media, in the form /Volumes/…."
+
 msgid "保存先の空き容量が足りません。"
 msgstr "The backup location does not have enough free space."
 

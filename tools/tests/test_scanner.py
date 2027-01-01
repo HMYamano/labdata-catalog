@@ -2,20 +2,16 @@
 
 import json
 import os
-import shutil
 import sys
 import unittest
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "scanner"), str(ROOT / "tools")]
+sys.path[:0] = [str(ROOT / "scanner"), str(ROOT / "tools"), str(ROOT / "app")]
 
 import labdata_scan as ls  # noqa: E402
-
-
-def long(p) -> str:
-    return "\\\\?\\" + str(p)
+from e2e import longpath  # noqa: E402
 
 
 class ScannerTest(unittest.TestCase):
@@ -24,14 +20,10 @@ class ScannerTest(unittest.TestCase):
         self.src = self.base / "HDDの代わり"
         self.out = self.base / "out"
         os.makedirs(self.src)
-        self.addCleanup(lambda: shutil.rmtree(long(self.base)))
+        self.addCleanup(lambda: longpath.remove(self.base))
 
     def make(self, rel, size=3, mtime_ns=1_700_000_000_123_456_700):
-        p = long(self.src) + "\\" + rel.replace("/", "\\")
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, "wb") as f:
-            f.write(b"x" * size)
-        os.utime(p, ns=(mtime_ns, mtime_ns))
+        longpath.write(self.src, rel, b"x" * size, mtime_ns)
 
     def lines(self, path):
         return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
@@ -67,15 +59,29 @@ class ScannerTest(unittest.TestCase):
         self.assertEqual(before, [(d, sorted(ds), sorted(fs), os.stat(d).st_mtime_ns) for d, ds, fs in os.walk(self.src)])
 
     def test_P6_os_files_are_excluded_and_links_are_not_followed(self):
-        import _winapi
-
         self.make("a/Thumbs.db")
         self.make("$RECYCLE.BIN/x.txt")
         self.make("a/b.txt")
-        _winapi.CreateJunction(str(self.src / "a"), str(self.src / "つなぎ"))
+        if os.name == "nt":
+            import _winapi
+
+            _winapi.CreateJunction(str(self.src / "a"), str(self.src / "つなぎ"))
+        else:
+            os.symlink(self.src / "a", self.src / "つなぎ")
         r = ls.scan(self.src)
         self.assertEqual([f[0] for f in r.files], ["a/b.txt"])
         self.assertEqual((r.excluded, r.links), (2, 1))
+
+    def test_T03_names_read_on_a_mac_are_the_same_as_on_windows(self):
+        """Macは「が」を「か」と濁点に分けて返すことがある。そろえないと、同じHDDの再スキャンが「別のHDD」に見える。"""
+        split = "か\u3099そう/は\u309aす.tif"
+        kept = "神\ufa19/Å\u212b.txt"  # Macが分けない文字は、そのままにする
+        for mac, want in ((True, ["がそう/ぱす.tif", kept]), (False, [split, kept])):
+            with mock.patch.object(ls, "MAC", mac):
+                self.assertEqual([ls.same_name(n) for n in (split, kept)], want)
+        self.make("か\u3099そう/は\u309aす.tif")
+        with mock.patch.object(ls, "MAC", True):
+            self.assertEqual([f[0] for f in ls.scan(self.src).files], ["がそう/ぱす.tif"])
 
     def test_P6_unreadable_folder_is_reported_and_lost_drive_is_a_failure(self):
         self.make("だめ/b.txt")

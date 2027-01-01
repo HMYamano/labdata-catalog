@@ -203,6 +203,8 @@ class ServerLimitTest(unittest.TestCase):
 
     def test_T13_silent_clients_do_not_block_others_and_are_limited(self):
         limit = self.serve("127.0.0.0/8").MAX_PER_CLIENT
+        if sys.platform == "darwin":
+            self.skipTest("Macは、127.0.0.1のほかを試験の相手として使えない")
         silent = [self.connect("127.0.0.2") for _ in range(limit)]  # つないだまま、何も送らない
         self.assertRegex(self.ask(), rb"https 127\.0\.0\.1 -$")
         self.assertTrue(self.is_cut(self.connect("127.0.0.2"), 3))  # 1台が使える数を超えたら、切る

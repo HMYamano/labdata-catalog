@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import make_kit  # noqa: E402
 
 
+@unittest.skipUnless(os.name == "nt", "Windows用の一式")
 class MakeKitTest(unittest.TestCase):
     def setUp(self):
         self.dir = ROOT / "generated" / f"_unittest-{os.getpid()}-kit"

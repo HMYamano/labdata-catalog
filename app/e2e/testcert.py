@@ -11,7 +11,8 @@ from pathlib import Path
 
 HOST = "share.test"  # 架空の名前（.test は、試験のために予約されている）
 GENERATED = Path(__file__).resolve().parents[2] / "generated"
-OPENSSL = shutil.which("openssl") or next(
+BREW = Path("/opt/homebrew/opt/openssl@3/bin/openssl")  # Macに付いてくるopensslは、期限の日付を指定できない
+OPENSSL = str(BREW) if BREW.exists() else shutil.which("openssl") or next(
     (str(p) for v in ("ProgramFiles", "LOCALAPPDATA") for p in [
         Path(os.environ.get(v, "C:/none")) / "Git/mingw64/bin/openssl.exe",
         Path(os.environ.get(v, "C:/none")) / "Programs/Git/mingw64/bin/openssl.exe"] if p.exists()), None)

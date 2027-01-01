@@ -36,7 +36,7 @@
   {% get_available_languages as languages %}
   <form method="post" action="/language" class="language">{% csrf_token %}
     <input type="hidden" name="next" value="{% if request.method == "GET" %}{{ request.get_full_path }}{% else %}/{% endif %}">
-    {% for code, name in languages %}{% if code != LANGUAGE_CODE %}<button name="language" value="{{ code }}" lang="{{ code }}">{{ name }}</button>{% endif %}{% endfor %}
+    {% for code, name in languages %}{% if code != LANGUAGE_CODE %}<button name="language" value="{{ code }}" lang="{{ code }}">{{ code|language_name_local }}</button>{% endif %}{% endfor %}
   </form>
 </header>
 {% endwith %}

@@ -1,0 +1,62 @@
+# Mac版（試作）：試験をして、アプリを作り、実際に開いて確かめる。できたものは、この実行の記録（Artifacts）に14日間だけ残す。
+name: mac
+on:
+  push:
+    branches: [main, mac]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  UV_PYTHON_PREFERENCE: only-managed
+  PYTHONUTF8: "1"
+  LABDATA_TEST_SECONDS: "400"
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [app-, tools, edge]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run --locked python -B tools/test_all.py ${{ matrix.part }}
+      - if: failure()
+        run: tail -n 60 generated/logs/*.txt
+  app:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run --locked python -B tools/make_mac_app.py
+      - name: 配る形から入れて、開き、終わらせる
+        run: |
+          hdiutil attach generated/mac/labdata-*.dmg -nobrowse -mountpoint "$RUNNER_TEMP/image"
+          ditto "$RUNNER_TEMP/image/Lab Data Catalog.app" "/Applications/Lab Data Catalog.app"
+          hdiutil detach "$RUNNER_TEMP/image"
+          open "/Applications/Lab Data Catalog.app"
+          sleep 25
+          mkdir -p generated/mac-look
+          screencapture -x generated/mac-look/opened.png || true
+          pid=$(pgrep -f "Lab Data Catalog.app/Contents/MacOS/labdata")
+          lsof -nP -a -p "$pid" -iTCP -sTCP:LISTEN | tee generated/mac-look/listening.txt
+          grep -q "127.0.0.1" generated/mac-look/listening.txt
+          test -f "$HOME/Library/Application Support/labdata/labdata.sqlite3"
+          test "$(stat -f %Lp "$HOME/Library/Application Support/labdata/secret_key")" = 600
+          pgrep -f "Application Support/labdata/edge" > /dev/null
+          kill "$pid"
+          codesign --verify --deep --strict "/Applications/Lab Data Catalog.app"
+          (cd generated/mac && shasum -a 256 labdata-*.dmg | tee SHA256SUMS-mac.txt)
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: labdata-mac-trial
+          retention-days: 14
+          path: |
+            generated/mac/labdata-*.dmg
+            generated/mac/SHA256SUMS-mac.txt
+            generated/mac-look/

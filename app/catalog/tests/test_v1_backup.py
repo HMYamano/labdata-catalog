@@ -342,6 +342,17 @@ class ScreenTest(BackupCase):
             with self.assertRaises(backup.BackupError):
                 backup.set_destination(bad)
 
+    def test_T07_top_of_a_mounted_media_is_refused(self):
+        """Macでは、つないだ媒体の一番上が /Volumes/名前 になり、フォルダと区別が付かない。"""
+        with mock.patch.object(backup.os.path, "ismount", lambda p: Path(p) == self.media), self.assertRaises(backup.BackupError):
+            backup.set_destination(str(self.media))
+
+    def test_T07_same_media_is_told_from_the_device(self):
+        backup.set_destination(str(self.media))
+        self.assertTrue(backup.same_drive())
+        with mock.patch.object(backup, "_device", lambda p: str(p)):
+            self.assertFalse(backup.same_drive())
+
     def test_T14_restore_and_settings_are_only_in_the_app_and_for_the_operator(self):
         for member in (self.alice,):
             c = self.client_for(member)

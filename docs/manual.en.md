@@ -65,7 +65,7 @@ On the "Users" page, fill in the login name and display name under "Invite". Giv
 
 ## 3 Sharing (searching from other computers)
 
-The management computer accepts connections, and other people open the app in a browser. HDDs cannot be read or registered that way.
+The management computer accepts connections, and other people open the app in a browser (tested with Microsoft Edge and Firefox). HDDs cannot be read or registered that way.
 
 **Before you start**, check your institution's network rules and whether the registered information may be seen on the network.
 
