@@ -17,6 +17,7 @@ from filelock import lock
 
 ROOT = Path(__file__).resolve().parent.parent
 TITLE = "ラボのデータ管理システム"
+CLOSE_SECONDS = 1.5  # Edgeがいない状態がこれだけ続いたら、窓が閉じたとみなす
 EDGE = [Path(os.environ.get(v, "C:/none")) / "Microsoft/Edge/Application/msedge.exe"
         for v in ("ProgramFiles(x86)", "ProgramFiles")]
 
@@ -99,10 +100,32 @@ class Picker:
 
 def open_window(edge: Path, url: str, profile: Path) -> subprocess.Popen:
     """Edgeの、住所欄やタブのない窓。普段のEdgeとは設定を分ける。"""
+    # インストーラーから開いたときの目印が残っていると、Edgeは自分を起動し直す
+    env = {k: v for k, v in os.environ.items() if k.upper() != "__COMPAT_LAYER"}
     return subprocess.Popen([
         str(edge), f"--app={url}", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-sync",
         "--disable-extensions", "--disable-background-mode", "--disable-background-networking", "--disable-component-update",
-        "--window-size=1280,900"])
+        "--window-size=1280,900"], env=env)
+
+
+def close_watcher(process, profile: Path):
+    """窓が閉じたかを答える関数を返す。
+
+    最初のプロセスが終わっても、起動し直したEdgeや、前から開いているEdgeが窓を受け持つことがある。
+    Edgeは、動いている間だけ profile に lockfile を置くので、それも見る。
+    """
+    gone = None
+
+    def closed() -> bool:
+        nonlocal gone
+        if process.poll() is None or (profile / "lockfile").exists():
+            gone = None
+            return False
+        if gone is None:
+            gone = time.monotonic()
+        return time.monotonic() - gone >= CLOSE_SECONDS
+
+    return closed
 
 
 def main() -> int:
@@ -136,13 +159,13 @@ def main() -> int:
 
         local_scan.picker = Picker(root, ask)
         server, url = start_server()
-        window = open_window(edge, ticket_url(url), data / "edge")
+        closed = close_watcher(open_window(edge, ticket_url(url), data / "edge"), data / "edge")
 
         def watch():
-            if window.poll() is None:
-                root.after(300, watch)
-            else:
+            if closed():
                 root.quit()
+            else:
+                root.after(300, watch)
 
         watch()
         root.mainloop()

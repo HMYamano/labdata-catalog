@@ -13,6 +13,7 @@ import time
 import tkinter
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import desktop
 
@@ -108,6 +109,31 @@ class WindowTest(unittest.TestCase):
         again = desktop.lock(path)
         self.assertIsNotNone(again)
         again.close()
+
+    def test_T19_restarted_edge_is_not_taken_as_a_closed_window(self):
+        """インストーラーから開くと、Edgeは自分を起動し直し、最初のプロセスがすぐ終わる。窓が残っていれば、アプリを終わらせない。"""
+        folder = GENERATED / f"_unittest-{os.getpid()}-window"
+        folder.mkdir()
+        self.addCleanup(shutil.rmtree, folder)
+        process, clock = mock.Mock(), [0.0]
+        process.poll.return_value = None
+        with mock.patch.object(desktop.time, "monotonic", lambda: clock[0]):
+            closed = desktop.close_watcher(process, folder)
+            self.assertFalse(closed())
+            process.poll.return_value = 0  # 起動し直しの間は、どちらのEdgeもいない
+            self.assertFalse(closed())
+            (folder / "lockfile").touch()  # 起動し直したEdgeが、窓を開いている
+            clock[0] = 60.0
+            self.assertFalse(closed())
+            (folder / "lockfile").unlink()  # 利用者が窓を閉じた
+            self.assertFalse(closed())
+            clock[0] = 60.0 + desktop.CLOSE_SECONDS
+            self.assertTrue(closed())
+
+    def test_T19_installer_mark_is_not_passed_to_edge(self):
+        with mock.patch.dict(os.environ, {"__COMPAT_LAYER": "Installer"}), mock.patch.object(desktop.subprocess, "Popen") as popen:
+            desktop.open_window(Path("edge"), "about:blank", Path("profile"))
+        self.assertNotIn("__COMPAT_LAYER", popen.call_args.kwargs["env"])
 
 
 if __name__ == "__main__":

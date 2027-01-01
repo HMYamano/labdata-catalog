@@ -46,17 +46,34 @@ jobs:
           }
           uv run --locked python -B -c "import sys, pathlib; sys.path.insert(0, 'tools'); import make_kit; print(make_kit.check(pathlib.Path(sys.argv[1])))" $app
           if ($LASTEXITCODE) { throw "run" }
-          # 動いている間は、入れ直せない
+          foreach ($place in "Desktop", "Programs") {
+            if (-not (Test-Path "$([Environment]::GetFolderPath($place))\ラボのデータ管理.lnk")) { throw "shortcut: $place" }
+          }
+          # インストーラーから開いたときと同じ条件で、本当に開く。窓が出ている間、アプリが動き続けるか
+          $env:__COMPAT_LAYER = "Installer"
+          Start-Process "$app\ラボのデータ管理.cmd"
+          Start-Sleep 25
+          $env:__COMPAT_LAYER = $null
+          $running = Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object Path -Like "$app\*"
+          if (-not $running) { throw "app stopped while its window is open" }
+          if (-not (Get-NetTCPConnection -State Listen -LocalAddress 127.0.0.1 | Where-Object OwningProcess -In $running.Id)) { throw "no server" }
+          $running | Stop-Process
+          Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep 3
+          # 動いている間は、入れ直せない。消せない
           $busy = Start-Process "$app\python\pythonw.exe" '-c "import time; time.sleep(60)"' -PassThru
           Start-Sleep 2
           $p = Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
           if (-not $p.ExitCode) { throw "installed while running" }
+          Start-Process "$app\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          if (-not (Test-Path "$app\app\desktop.py")) { throw "uninstalled while running" }
           Stop-Process $busy.Id
           $busy.WaitForExit()
           $p = Start-Process "$app\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
           if ($p.ExitCode) { throw "uninstall: $($p.ExitCode)" }
           Start-Sleep 3
           if (Test-Path "$app\app") { throw "app remains" }
+          if (Test-Path "$([Environment]::GetFolderPath('Desktop'))\ラボのデータ管理.lnk") { throw "shortcut remains" }
           if (-not (Test-Path "$data\mark.txt")) { throw "data is gone" }
       - name: Releasesに置く
         env:
