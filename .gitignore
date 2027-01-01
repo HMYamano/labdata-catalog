@@ -1,0 +1,12 @@
+# スクリプトが作る架空データ（tools/make_fake_tree.py の出力先）
+/generated/
+
+# Python
+__pycache__/
+*.pyc
+
+# uvが作る、このリポジトリ専用のPython環境
+/.venv/
+
+# アプリのDBと秘密鍵
+/data/

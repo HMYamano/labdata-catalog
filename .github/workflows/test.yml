@@ -1,0 +1,27 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  UV_PYTHON_PREFERENCE: only-managed
+  PYTHONUTF8: "1"
+  LABDATA_TEST_SECONDS: "400"
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [app-, tools, edge]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run --locked python -B tools/test_all.py ${{ matrix.part }}
+      - if: failure()
+        shell: bash
+        run: tail -n 60 generated/logs/*.txt

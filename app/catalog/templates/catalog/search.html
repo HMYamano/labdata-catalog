@@ -1,0 +1,41 @@
+{% extends "catalog/base.html" %}
+{% block title %}検索{% endblock %}
+{% block heading %}ファイルを探す{% endblock %}
+{% block script %}<script type="module" src="/static/catalog/search.js"></script>{% endblock %}
+{% block content %}
+<form id="search" class="search" role="search">
+  <div class="searchbox">
+    <input id="q" type="search" maxlength="1000" autocomplete="off" autofocus aria-label="検索語"
+           placeholder="ファイル名、フォルダ名、HDD ID">
+    <button class="primary">検索</button>
+  </div>
+  <div class="options">
+    <label><input id="backup" type="checkbox"> バックアップ用HDDの中も表示</label>
+    <details>
+      <summary>HDDや担当者で絞り込む</summary>
+      <div class="filters">
+        <label>HDD名 <input id="hdd-name" maxlength="100" autocomplete="off"></label>
+        <label>HDD ID <input id="hdd" maxlength="30" autocomplete="off"></label>
+        <label>担当者
+          <select id="owner"><option value="">すべて</option>
+            {% for o in owners %}<option value="{{ o.pk|stringformat:"d" }}">{{ o.display_name }}</option>{% endfor %}
+          </select></label>
+        <button id="clear" type="button">条件を消す</button>
+      </div>
+    </details>
+  </div>
+</form>
+<div class="summary"><p id="status" role="status"></p><span id="backup-note" class="meta"></span><button id="backup-toggle" class="small" type="button" hidden></button></div>
+<ul id="hdds"></ul>
+<div class="card table" id="results-card" hidden>
+<table id="results" class="stack" hidden>
+  <thead><tr><th>ファイル</th><th>入っているHDD</th><th>担当者と場所</th><th>ファイルの情報</th></tr></thead>
+  <tbody></tbody>
+</table>
+</div>
+<button id="more" type="button" hidden>次の50件</button>
+<div id="tips" class="tips">
+  <p>空白で区切ると、すべての語を含むものを探します。大文字と小文字、全角と半角は区別しません。</p>
+  <p><kbd>/</kbd> 検索の欄へ　<kbd>↓</kbd> <kbd>↑</kbd> 結果を移動　<kbd>Enter</kbd> そのHDDを開く</p>
+</div>
+{% endblock %}

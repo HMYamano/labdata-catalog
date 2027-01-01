@@ -1,0 +1,25 @@
+{% extends "catalog/base.html" %}
+{% block title %}HDD一覧{% endblock %}
+{% block heading %}HDD一覧{% endblock %}
+{% block actions %}{% if scan_allowed %}<a class="button primary" href="/hdds/new">HDDを登録</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="actions">
+  {% for key, label in tabs %}<a class="button small" href="/hdds{% if key %}?show={{ key }}{% endif %}"{% if key == show %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</div>
+{% if hdds %}
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>HDD</th><th>状態</th><th>担当者</th><th>今ある場所</th></tr></thead>
+  <tbody>
+  {% for h in hdds %}
+  <tr><td><a href="/hdds/{{ h.code }}"><strong>{{ h.name }}</strong></a><br><span class="code meta">{{ h.code }}</span></td>
+      <td>{% include "catalog/_status.html" %}{% if h.long_preparing %} <span class="badge warn">30日以上</span>{% endif %}{% if h.overdue %} <span class="badge warn">返却予定日を過ぎています</span>{% endif %}</td>
+      <td data-label="担当者">{{ h.owner.display_name }}</td>
+      <td data-label="場所">{% if h.status == "loaned" %}{{ h.holder.display_name }}さんの手元{% if h.loan.due_on %}<br><span class="meta">返却予定 {{ h.loan.due_on|date:"Y-m-d" }}</span>{% endif %}{% else %}{{ h.location|default:"未記入" }}{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">{{ hdds|length }}台</p>
+{% else %}<p class="card">{% if show %}当てはまるHDDはありません。{% else %}登録されたHDDはまだありません。{% endif %}</p>{% endif %}
+{% endblock %}

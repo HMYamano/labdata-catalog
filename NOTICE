@@ -1,0 +1,7 @@
+ラボのデータ管理 (labdata-catalog)
+Copyright 2026-2027 HMYamano
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+The Windows installer also contains Python and other open source packages.
+Their license texts are in the "licenses" folder of the installed application.

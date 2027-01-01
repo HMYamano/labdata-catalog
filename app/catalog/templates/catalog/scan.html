@@ -1,0 +1,91 @@
+{% extends "catalog/base.html" %}
+{% block title %}一覧の登録{% endblock %}
+{% block heading %}フォルダの一覧を登録{% endblock %}
+{% block lead %}読み取るだけで、HDDには何も書き込みません。ファイルの中身は読みません。{% endblock %}
+{% block script %}<script type="module" src="/static/catalog/scan.js"></script>{% endblock %}
+{% block content %}
+<ol class="steps" id="steps"><li data-step="select" aria-current="step">1 選ぶ</li><li data-step="read">2 読み取り</li><li data-step="confirm">3 確認</li><li data-step="compare">4 前回との違い</li><li data-step="done">完了</li></ol>
+<p><strong>{{ hdd.name }}</strong> <span id="code" class="code">{{ hdd.code }}</span></p>
+{% if proxy %}<p class="warn">{{ hdd.owner.display_name }}さんのHDDを、代わりに登録しています。本人から預かったHDDか、フォルダを全員に見せてよいかを確かめてください。</p>{% endif %}
+<p id="status" role="status"></p>
+<p id="error" class="error" role="alert" hidden></p>
+
+<section id="step-select" class="card">
+  {% if desktop %}<h2>1 HDDを読み取る</h2>
+  <p class="note">HDDをこのパソコンにつないでから、下の欄を入れてボタンを押します。</p>
+  {% else %}<h2>1 一覧ファイルを選ぶ</h2>
+  <p class="note">先に、HDDをパソコンにつなぎ、スキャナー（scanner.cmd）で一覧ファイルを作っておきます。</p>{% endif %}
+  <form id="select" class="fields">
+    <label>登録範囲
+      <select id="scope">
+        <option value="">新しい範囲を登録</option>
+        {% for s in scopes %}<option value="{{ s.pk|stringformat:"d" }}"{% if s.pk|stringformat:"d" == selected %} selected{% endif %}>{{ s.name }}（再スキャン）</option>{% endfor %}
+      </select></label>
+    <label id="new-scope">範囲名 <input id="scope-name" maxlength="100" value="{% if not scopes %}全体{% endif %}" autocomplete="off"></label>
+    <label>HDDの区分 <span class="hint">「バックアップ用」は、ほかのHDDの複製だけが入っている場合に選ぶ。通常の検索結果から外れます</span>
+      <select id="kind" data-now="{{ hdd.kind }}">
+        {% if hdd.kind == "unknown" %}<option value="unknown" selected>未確認のまま</option>{% endif %}
+        <option value="normal"{% if hdd.kind == "normal" %} selected{% endif %}>通常</option>
+        <option value="backup"{% if hdd.kind == "backup" %} selected{% endif %}>バックアップ用</option>
+      </select></label>
+    <label>HDDの外装に貼ったIDの、末尾4文字 <input id="tail" maxlength="4" size="6" autocomplete="off" required></label>
+    {% if desktop %}
+    <button id="local" class="primary">HDDかフォルダを選んで読み取る</button>
+    {% else %}
+    <label>スキャナーで作った一覧ファイル <input id="list-file" type="file" accept=".jsonl"></label>
+    <button id="load" class="primary">一覧ファイルを読み込む</button>
+    <details id="direct">
+      <summary>スキャナーを使わず、ブラウザで直接読み取る</summary>
+      <p class="note">Windows 11のMicrosoft Edgeで使えます。全体で約255文字を超える長い場所のフォルダは読めません。読み取るだけで、HDDには何も書き込みません。</p>
+      <p id="no-picker" class="warn" hidden>このブラウザでは、直接読み取れません。</p>
+      <button id="browse" type="button">フォルダを選ぶ</button>
+    </details>
+    {% endif %}
+  </form>
+</section>
+
+<section id="step-read" class="card" hidden>
+  <h2>2 読み取り</h2>
+  <p id="progress"></p>
+  <button id="stop" type="button">中止</button>
+</section>
+
+<section id="step-confirm" class="card" hidden>
+  <h2>3 送る内容の確認</h2>
+  <p class="warn">登録すると、次の項目がメンバー全員に表示されます。全員に見せてよいフォルダだけを登録してください。</p>
+  <table id="summary" class="info"></table>
+  <h3>相対パスの例</h3>
+  <ul id="examples" class="paths"></ul>
+  <div id="unreadable" hidden>
+    <h3>読めなかった場所</h3>
+    <p class="note">このまま登録できます。前回の一覧がある場合、読めなかった場所の項目は、前回の情報のまま残します。ブラウザで直接読み取って「パスが長すぎる」と出た場所は、スキャナーなら読み取れます。</p>
+    <ul id="unreadable-list" class="paths"></ul>
+    <label><input id="unreadable-ok" type="checkbox"> 読めなかった場所を確認しました</label>
+  </div>
+  <p class="actions"><button id="send" class="primary" type="button">一覧を送る</button> <button id="discard" type="button">送らずに中止</button></p>
+</section>
+
+<section id="step-compare" class="card" hidden>
+  <h2>4 前回との違い</h2>
+  <table id="difference" class="info"></table>
+  <div id="low" class="fields" hidden>
+    <p class="warn"><strong>別のHDDまたは別のフォルダの可能性があります。</strong>前回の一覧のうち、同じものが半分未満しか見つからないため、更新を止めています。間違いがなければ、IDをもう一度入力し、理由を選んでください。</p>
+    <label>外装のIDの末尾4文字 <input id="low-tail" maxlength="4" size="6" autocomplete="off"></label>
+    <label>理由 <select id="low-reason"><option value="">選んでください</option>
+      {% for value, label in reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+  </div>
+  <div id="small" hidden>
+    <p class="warn">前回の件数が少ないため、自動では判断できません。一覧の例を見比べてください。</p>
+    <div class="columns"><div><h3>前回</h3><ul id="samples-old" class="paths"></ul></div>
+      <div><h3>今回</h3><ul id="samples-new" class="paths"></ul></div></div>
+    <label><input id="small-ok" type="checkbox"> 同じHDDの同じフォルダです</label>
+  </div>
+  <p class="actions"><button id="apply" class="primary" type="button">更新する</button> <button id="cancel" type="button">更新せずに中止</button></p>
+</section>
+
+<section id="step-done" class="card" hidden>
+  <h2>完了</h2>
+  <p id="done" class="done"></p>
+  <p><a class="button primary" href="/hdds/{{ hdd.code }}">HDDの画面へ</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,114 @@
+"""デスクトップアプリの通し試験（T03、T13、決定013）。本物のサーバーと、画面を出さないEdgeで動かす。
+
+実行（リポジトリの最上位で）: uv run --locked python -B -m unittest discover -s app -p "test_edge*.py" -t app
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import tkinter
+import unittest
+from pathlib import Path
+
+import desktop
+
+from .edge import EDGE, Edge
+from .server import APP, GENERATED
+
+PASSWORD = "tanuki-no-kasa-88"
+
+
+@unittest.skipUnless(EDGE, "Edge がないため飛ばす")
+class DesktopTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = GENERATED / f"_unittest-{os.getpid()}-desktop"
+        self.src = self.dir / "ひみつの起点"
+        self.deep = "/".join(["とても長いフォルダの名前" * 4] * 9) + "/深いところ.tif"
+        for rel in (self.deep, "JO15/run03.TIF"):
+            p = "\\\\?\\" + str(self.src) + "\\" + rel.replace("/", "\\")
+            os.makedirs(os.path.dirname(p))
+            with open(p, "wb") as f:
+                f.write(b"abc")
+        self.addCleanup(lambda: Edge.wait_for(self.removed, "一時フォルダの片付け", 15))
+
+    def removed(self):
+        shutil.rmtree("\\\\?\\" + str(self.dir), ignore_errors=True)
+        return not self.dir.exists()
+
+    def test_T03_choose_read_check_and_register_in_one_window(self):
+        env = {**os.environ, "LABDATA_DATA_DIR": str(self.dir / "data"), "PYTHONUTF8": "1"}
+        with open(self.dir / "log.txt", "w", encoding="utf-8") as log:
+            p = subprocess.Popen([sys.executable, "-B", str(APP / "e2e" / "desktop_runner.py"), str(self.src), PASSWORD],
+                                 env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, text=True)
+        self.addCleanup(p.stdout.close)
+        self.addCleanup(p.wait, 15)
+        self.addCleanup(p.stdin.close)
+        opening = p.stdout.readline().strip()
+        url = opening.split("/open?")[0]
+        self.assertTrue(url.startswith("http://127.0.0.1:"), (self.dir / "log.txt").read_text(encoding="utf-8")[-1500:])
+        e = Edge(self.dir / "profile")
+        self.addCleanup(e.close)
+        e.go(opening)
+        e.fill("[name=username]", "ope")
+        e.fill("[name=password]", PASSWORD)
+        e.submit("main button")
+        e.go(url + "/hdds/new")
+        e.fill("[name=name]", "窓の確認")
+        e.submit("main button")
+        code = e.text(".label").strip()
+        e.submit("main a[href$='/scan']")
+        e.fill("#tail", code[-4:])
+        folder = os.environ.get("LABDATA_SHOTS")
+        if folder:
+            e.screenshot(Path(folder) / "desktop-scan.png")
+        e.events.clear()
+        e.click("#local")
+        e.wait("!document.getElementById('step-confirm').hidden")
+        self.assertIn("2件", e.text("#summary"))
+        e.click("#send")
+        e.wait("!document.getElementById('step-done').hidden")
+        sent = json.dumps([r.get("postData", "") for r in e.requests()], ensure_ascii=False)
+        for word in ("ひみつの起点", "C:"):
+            self.assertNotIn(word, sent)
+        self.assertTrue(all(r["url"].startswith((url, "blob:")) for r in e.requests()))
+        e.go(url + "/")
+        e.fill("#q", "深いところ")
+        e.click("#search button")
+        e.wait("document.getElementById('status').textContent.includes('件')")
+        self.assertIn(self.deep, e.js("return [...document.querySelectorAll('#results .path')].map((x) => x.firstChild.textContent)"))
+        self.assertEqual(e.problems(), [])
+
+
+class WindowTest(unittest.TestCase):
+    def test_P6_folder_window_opens_in_the_main_thread(self):
+        root = tkinter.Tk()
+        self.addCleanup(root.destroy)
+        root.withdraw()
+        threads, got = [], []
+        picker = desktop.Picker(root, lambda: threads.append(threading.current_thread()) or "選んだ場所")
+        t = threading.Thread(target=lambda: got.append(picker()))
+        t.start()
+        end = time.monotonic() + 5
+        while t.is_alive() and time.monotonic() < end:
+            root.update()
+            time.sleep(0.01)
+        self.assertEqual((threads, got), ([threading.main_thread()], ["選んだ場所"]))
+
+    def test_P1_second_start_is_refused(self):
+        path = GENERATED / f"_unittest-{os.getpid()}.lock"
+        self.addCleanup(path.unlink)
+        first = desktop.lock(path)
+        self.assertIsNotNone(first)
+        self.assertIsNone(desktop.lock(path))
+        first.close()
+        again = desktop.lock(path)
+        self.assertIsNotNone(again)
+        again.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,10 @@
+<table class="stack history">
+  <thead><tr><th>日時</th><th>操作</th><th>対象</th><th>行った人</th><th>変更前 → 変更後</th></tr></thead>
+  <tbody>
+  {% for x in entries %}
+  <tr><td class="nowrap">{{ x.at|date:"Y-m-d H:i" }}</td><td>{{ x.label }}</td>
+      <td data-label="対象">{% if x.target|slice:":4" == "LAB-" %}<a class="code" href="/hdds/{{ x.target }}">{{ x.target }}</a>{% else %}{{ x.target }}{% endif %}</td>
+      <td data-label="行った人">{{ x.who }}</td><td>{{ x.before }}{% if x.before and x.after %} → {% endif %}{{ x.after }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

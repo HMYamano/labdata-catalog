@@ -1,0 +1,80 @@
+{% extends "catalog/base.html" %}
+{% block title %}{{ hdd.name }}{% endblock %}
+{% block heading %}{{ hdd.name }}{% endblock %}
+{% block actions %}<span>{% include "catalog/_status.html" with h=hdd %}</span>{% endblock %}
+{% block content %}
+<p id="back" hidden><a href="/#back">← 検索結果に戻る</a></p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if hdd.status == "preparing" %}
+<p class="warn">登録準備中です。このIDをHDDの外装に貼ってから、フォルダの一覧を登録してください。登録が終わるまで、ほかのメンバーには表示されません。</p>
+{% elif hdd.status == "missing" %}<p class="error">所在不明です。見かけた人は、担当者に知らせてください。</p>
+{% elif hdd.status == "broken" %}<p class="error">故障しています。中のファイルは読み取れない可能性があります。</p>
+{% elif hdd.status == "retired" %}<p class="warn">退役したHDDです。通常の検索には出ません。</p>{% endif %}
+<div class="columns">
+<section class="card">
+  <p class="label code">{{ hdd.code }}</p>
+  <p class="actions"><button type="button" class="copy" data-copy="{{ hdd.code }}">IDをコピー</button></p>
+  <dl class="facts">
+    <dt>担当者</dt><dd>{{ hdd.owner.display_name }}</dd>
+    <dt>区分</dt><dd>{{ hdd.get_kind_display }}</dd>
+    {% if aliases %}<dt>前のID</dt><dd>{% for a in aliases %}{{ a.text }}{% if not forloop.last %}、{% endif %}{% endfor %}</dd>{% endif %}
+  </dl>
+  {% if mine %}<p class="actions"><a class="button" href="/hdds/{{ hdd.code }}/edit">名前と保管場所を変更</a></p>{% endif %}
+</section>
+<section class="card" id="custody">
+  <h2>今ある場所</h2>
+  <dl class="facts">
+    <dt>保管場所</dt><dd>{{ hdd.location|default:"未記入" }}</dd>
+    <dt>持っている人</dt><dd>{{ hdd.holder.display_name }}</dd>
+    {% if loan %}<dt>貸した日</dt><dd>{{ loan.lent_at|date:"Y-m-d" }}</dd>
+    <dt>返却予定</dt><dd>{{ loan.due_on|date:"Y-m-d"|default:"未定" }}{% if overdue %} <span class="badge warn">過ぎています</span>{% endif %}</dd>{% endif %}
+  </dl>
+  <form method="post" action="/hdds/{{ hdd.code }}/record" class="fields">{% csrf_token %}
+    {% if hdd.status == "available" %}
+    {% if manage %}<label>借りる人 <select name="borrower">{% for u in borrowers %}<option value="{{ u.pk|stringformat:"d" }}"{% if u == user %} selected{% endif %}>{{ u.display_name }}</option>{% endfor %}</select></label>{% endif %}
+    <label>返却予定日 <span class="hint">決まっていなければ空欄</span> <input name="due_on" type="date" min="{{ today }}"></label>
+    {% endif %}
+    <div class="inline">
+      {% if hdd.status == "available" %}<button name="action" value="lend" class="primary">{% if manage %}貸出を記録{% else %}自分が借りる{% endif %}</button>{% endif %}
+      {% if can_return %}<button name="action" value="return" class="primary">返却を記録</button>{% endif %}
+      {% if hdd.status == "available" or hdd.status == "loaned" %}<button name="action" value="missing">見当たらない</button>{% endif %}
+      {% if manage and hdd.status == "missing" %}<button name="action" value="found">見つかった</button>{% endif %}
+      {% if manage and hdd.status == "broken" %}<button name="action" value="repaired">故障を取り消す</button>{% endif %}
+      {% if manage and hdd.status == "retired" %}<button name="action" value="unretire">退役を取り消す</button>{% endif %}
+    </div>
+    {% if manage and hdd.status != "retired" %}
+    <details><summary>故障・退役の記録</summary>
+      <p class="hint">退役は、持ち出しや廃棄で研究室からなくなるとき。通常の検索から外れます。あとで取り消せます。</p>
+      <div class="inline">
+        {% if hdd.status != "broken" and hdd.status != "preparing" %}<button name="action" value="broken" class="danger">故障として記録</button>{% endif %}
+        {% if not loan %}<button name="action" value="retire" class="danger">退役にする</button>{% endif %}
+      </div></details>
+    {% endif %}
+  </form>
+</section>
+</div>
+<div class="heading"><h2>登録範囲</h2>{% if can_scan %}<a class="button primary" href="/hdds/{{ hdd.code }}/scan">フォルダの一覧を登録</a>{% endif %}</div>
+{% if scopes %}
+<div class="card table">
+<table class="stack">
+  <thead><tr><th>範囲名</th><th>件数</th><th>最終確認</th><th>読めなかった場所</th>{% if can_register %}<th>操作</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for s in scopes %}
+  <tr><td>{{ s.name }}</td><td data-label="件数">{{ s.current_scan.file_count }}</td><td data-label="最終確認">{{ s.last_success_at|date:"Y-m-d H:i" }}</td>
+      <td data-label="読めなかった場所">{% if s.current_scan.unreadable %}<details><summary>{{ s.current_scan.unreadable|length }}か所</summary>
+        <ul class="paths">{% for u in s.current_scan.unreadable|slice:":100" %}<li>{{ u.path }}</li>{% endfor %}</ul></details>{% else %}なし{% endif %}</td>
+      {% if can_register %}<td>{% if can_scan %}<a href="/hdds/{{ hdd.code }}/scan?scope={{ s.pk|stringformat:"d" }}">再スキャン</a>{% endif %}
+        {% if s.previous_scan %}<details class="restore"><summary>前の一覧に戻す</summary>
+          <form method="post" action="/hdds/{{ hdd.code }}/restore">{% csrf_token %}<input type="hidden" name="scope" value="{{ s.pk|stringformat:"d" }}">
+          <p class="hint">前回の一覧（{{ s.previous_scan.file_count }}件）に戻します。今の一覧（{{ s.current_scan.file_count }}件）は1つ前として残り、もう一度押すと元に戻ります。HDDの中身は変わりません。</p>
+          <button>前の一覧に戻す</button></form></details>{% endif %}</td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p class="card">まだ登録されていません。</p>{% endif %}
+{% if can_register and not scan_allowed %}<p class="note">HDDの読み取りと登録は、管理用のパソコンのアプリで行います。</p>{% endif %}
+{% if log %}
+<details class="card"><summary>このHDDの履歴</summary>{% include "catalog/_history.html" with entries=log %}</details>
+{% endif %}
+{% endblock %}

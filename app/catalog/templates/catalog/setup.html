@@ -1,0 +1,23 @@
+{% extends "catalog/base.html" %}
+{% block title %}最初の設定{% endblock %}
+{% block body_class %}centered{% endblock %}
+{% block heading %}最初の設定{% endblock %}
+{% block lead %}{% if known %}復元したカタログを使います。パスワードは保存されていないため、運用担当者を1人選び、新しく決めてください。{% else %}このパソコンで管理する人を登録します。次からは、このログイン名とパスワードで入ります。{% endif %}{% endblock %}
+{% block content %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="fields card">{% csrf_token %}
+  {% if known %}
+  <label>運用担当者 <select name="operator">{% for u in known %}<option value="{{ u.username }}">{{ u.display_name }}（{{ u.username }}）</option>{% endfor %}</select></label>
+  {% else %}
+  <label>ログイン名 <span class="hint">半角の英字など（例：tanaka）</span>
+    <input name="username" value="{{ values.username }}" maxlength="50" autocomplete="username" required autofocus></label>
+  <label>表示名 <span class="hint">ほかの人に見える名前</span>
+    <input name="display_name" value="{{ values.display_name }}" maxlength="50" autocomplete="name" required></label>
+  {% endif %}
+  <label>パスワード <span class="hint">10文字以上</span>
+    <input name="password" type="password" autocomplete="new-password" required></label>
+  <label>パスワード（もう一度） <input name="again" type="password" autocomplete="new-password" required></label>
+  <button class="primary">登録して始める</button>
+</form>
+{% if not known %}<p class="note">ほかのパソコンで使っていたカタログがある場合は、<a href="/restore">保存ファイルから復元</a>してください。</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+[project]
+name = "labdata"
+version = "0.0.0"
+description = "取り外したHDDのファイル一覧を登録し、誰の、どのHDDにあるかを検索するアプリ"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "cheroot==11.1.2",
+    "django==5.2.20",
+    "pyrage==1.4.0",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,58 @@
+{% extends "catalog/base.html" %}
+{% block title %}保存{% endblock %}
+{% block heading %}カタログの保存{% endblock %}
+{% block lead %}パソコンが壊れたときのために、台帳とファイルの一覧を暗号化して、別の媒体に毎日残します。HDDの中身（研究データ）のバックアップではありません。{% endblock %}
+{% block actions %}<div class="inline"><a class="button" href="/export">一般形式で書き出す</a>{% if desktop %}<a class="button" href="/restore">復元</a>{% endif %}</div>{% endblock %}
+{% block content %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if secret %}
+<section class="card">
+  <h2>復旧鍵</h2>
+  <p class="url"><span id="recovery-key" class="code">{{ secret }}</span></p>
+  <p class="warn">この画面を閉じると、もう表示できません。紙に印刷するか書き写し、保存先の媒体とは別の、鍵のかかる場所に置いてください。この鍵がないと、別のパソコンで復元できません。</p>
+  <form method="post" class="fields">{% csrf_token %}
+    <label>控えを見ながら、復旧鍵を入力 <input name="recovery" autocomplete="off" required></label>
+    <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
+    <button name="action" value="confirm" class="primary">控えが正しいことを確かめる</button>
+  </form>
+</section>
+{% endif %}
+<section class="card">
+  <h2>状態</h2>
+  <dl class="facts">
+    <dt>最後に成功</dt><dd id="last-success">{{ last|date:"Y-m-d H:i"|default:"まだありません" }}</dd>
+    {% if status.error %}<dt>最後の失敗</dt><dd>{{ tried|date:"Y-m-d H:i" }}　<span class="badge error">失敗</span> {{ status.error }}</dd>{% endif %}
+    <dt>保存先</dt><dd>{{ config.destination|default:"まだ決まっていません" }}{% if same_drive %} <span class="badge warn">このパソコンと同じドライブ</span>{% endif %}</dd>
+    <dt>復旧鍵</dt><dd>{% if config.recovery %}控えを確認ずみ{% else %}まだありません{% endif %}</dd>
+  </dl>
+  {% if last %}<h3>保存した内容</h3>{% include "catalog/_kinds.html" %}{% endif %}
+  {% if desktop and not problems %}
+  <form method="post" class="fields" id="backup-run">{% csrf_token %}
+    <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
+    <button name="action" value="run" class="primary">今すぐ保存する</button>
+  </form>
+  <p class="note">アプリか共有が動いている間に、1日1回、自動でも保存します。直近7日分と、月ごとの12か月分を残します。</p>
+  {% endif %}
+</section>
+{% if desktop %}
+<div class="columns">
+<section class="card">
+  <h2>1 保存先</h2>
+  <p class="hint">USBメモリなど、このパソコンとは別の媒体に作ったフォルダ。研究データの入ったHDDは使わないでください。少なくとも1つは、取り外して別の場所に置きます。</p>
+  <form method="post" class="fields" id="backup-folder">{% csrf_token %}
+    <label>フォルダ <input name="destination" value="{{ config.destination }}" placeholder="E:\labdata-backup" autocomplete="off" required></label>
+    <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
+    <button name="action" value="folder">保存先を決める</button>
+  </form>
+</section>
+<section class="card">
+  <h2>2 復旧鍵</h2>
+  <p class="hint">別のパソコンで復元するときに使う鍵。運用担当者が代わったら、新しく作ります。前の保存ファイルは、前の鍵でしか開けません。</p>
+  <form method="post" class="fields" id="backup-key">{% csrf_token %}
+    <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
+    <button name="action" value="key">復旧鍵を作る</button>
+  </form>
+</section>
+</div>
+{% else %}<p class="note">保存先と鍵の設定、保存の実行、復元は、管理用のパソコンのアプリで行います。</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "catalog/base.html" %}
+{% block title %}復元{% endblock %}
+{% block heading %}保存ファイルから復元{% endblock %}
+{% block lead %}保存ファイル（.labcat）と復旧鍵から、カタログを戻します。今のカタログは上書きせず、確かめてから切り替えます。{% endblock %}
+{% block content %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if pending %}
+<section class="card">
+  <h2>2 中身を確かめる</h2>
+  <p>正しく読めました。保存した日時と件数が、思っているものと合うか確かめてください。</p>
+  <dl class="facts"><dt>保存した日時</dt><dd>{{ created|date:"Y-m-d H:i" }}</dd></dl>
+  {% include "catalog/_kinds.html" %}
+  <form method="post" class="fields">{% csrf_token %}
+    <p class="warn">切り替えると、この保存のあとに行った登録や変更は見えなくなります。今のカタログのファイルは消さずに残します。共有は止まり、全員がログインし直します。パスワードは保存されていないので、決め直しになります。</p>
+    {% if not fresh %}<label>あなたのパスワード <input name="password" type="password" autocomplete="current-password"></label>{% endif %}
+    <div class="inline"><button name="action" value="switch" class="primary">このカタログに切り替える</button>
+      <button name="action" value="discard">やめる</button></div>
+  </form>
+</section>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="fields card">{% csrf_token %}
+  <h2>1 ファイルと復旧鍵を選ぶ</h2>
+  <label>保存ファイル（.labcat） <input name="file" type="file" accept=".labcat" required></label>
+  <label>復旧鍵 <input name="recovery" type="password" autocomplete="off" required></label>
+  {% if not fresh %}<label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>{% endif %}
+  <button name="action" value="check" class="primary">読み込んで確かめる</button>
+  <p class="hint">まだ切り替わりません。次の画面で、件数を見てから決めます。</p>
+</form>
+{% endif %}
+{% endblock %}
