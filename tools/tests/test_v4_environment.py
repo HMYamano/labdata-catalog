@@ -29,7 +29,8 @@ class EnvironmentTest(unittest.TestCase):
                 self.assertTrue(f["hash"].startswith("sha256:"), p["name"])
 
     def test_V4_installed_versions_match_the_lock(self):
-        locked = {p["name"]: p["version"] for p in read_toml("uv.lock")["package"] if p["name"] in APPROVED}
+        here = APPROVED if sys.platform == "win32" else APPROVED - {"tzdata"}  # Windowsだけに入る
+        locked = {p["name"]: p["version"] for p in read_toml("uv.lock")["package"] if p["name"] in here}
         self.assertEqual({n: importlib.metadata.version(n) for n in locked}, locked)
 
     def test_V4_django_runs_with_the_bundled_sqlite(self):

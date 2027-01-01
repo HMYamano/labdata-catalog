@@ -192,6 +192,7 @@ class OutputDirTest(unittest.TestCase):
 
 
 class WriteTreeTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "見本の長い場所は、Windowsでだけ作れる")
     def test_V2_written_tree_matches_entries(self):
         entries = mft.generate_entries(100)
         out = mft.resolve_output_dir(unittest_output_name("write"))

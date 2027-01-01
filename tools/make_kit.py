@@ -73,7 +73,8 @@ def app_version() -> str:
 def packages() -> list:
     """uv.lock に書かれた部品。承認していない部品は、ここに出ないので入らない。"""
     lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
-    return sorted((p["name"], p["version"]) for p in lock["package"] if p["name"] != "labdata")
+    skip = {"labdata"} if os.name == "nt" else {"labdata", "tzdata"}  # 時差の一覧は、Windows以外ではOSにある
+    return sorted((p["name"], p["version"]) for p in lock["package"] if p["name"] not in skip)
 
 
 def copy_packages(target: Path, site: Path, licenses: Path) -> list:
