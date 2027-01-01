@@ -1,5 +1,7 @@
 // どの画面でも使う、小さな動き。通信はしない。
 
+import { t } from './words.js';
+
 export const SAVED_SEARCH = 'labdata-search'; // 検索の画面に戻ったときのための控え（この窓の中だけ）
 
 export async function copy(button, text) {
@@ -7,9 +9,9 @@ export async function copy(button, text) {
   button.disabled = true;
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = 'コピーしました';
+    button.textContent = t('コピーしました');
   } catch {
-    button.textContent = 'コピーできません';
+    button.textContent = t('コピーできません');
   }
   setTimeout(() => { button.textContent = label; button.disabled = false; }, 1200);
 }

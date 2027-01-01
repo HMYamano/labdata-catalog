@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Data Catalog</title>
+<meta name="description" content="A free Windows app that lists the files on your unplugged HDDs, so you can find who has a file and on which drive. It never connects to outside services.">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="band hero">
+  <div class="in">
+    <div class="say">
+      <div class="top"><img src="../icon.svg" alt="" width="36" height="36">Lab Data Catalog <a class="lang" href="../index.html" lang="ja">日本語</a></div>
+      <h1>Which HDD was that data on?</h1>
+      <p>Search the files on HDDs sitting on your shelf, without plugging them in. Each result shows the HDD's ID, its owner and where it is kept.</p>
+      <a class="get" href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.4/labdata-setup-1.0.0-beta.4.exe">Download for Windows</a>
+      <p class="small">Free, for Windows 11 (64-bit). Version 1.0.0-beta.4 (beta)<br>Please read <a href="#install">how to install</a> and <a href="#beta">what has not been tested yet</a> first.</p>
+    </div>
+    <img class="view" src="search.png" width="1185" height="4036" alt="Search page. Typing JO15 lists the files with their HDD, owner and location">
+  </div>
+</header>
+<main>
+<section class="band soft">
+  <div class="in three">
+    <div><h3>Nothing is written to your HDDs</h3><p>The app reads only file names, sizes and modified dates. It does not read file contents.</p></div>
+    <div><h3>Nothing leaves your network</h3><p>Records stay on your own computer. The app contacts no outside services and collects no usage data.</p></div>
+    <div><h3>Free and open</h3><p>All of the source code is public, under the Apache-2.0 license.</p></div>
+  </div>
+</section>
+
+<section class="band" id="install">
+  <div class="in">
+    <h2>How to install</h2>
+    <p>You need Windows 11 (64-bit) and Microsoft Edge. Administrator rights are not needed.</p>
+    <ol>
+      <li>Press "Download for Windows" above and open <code>labdata-setup-1.0.0-beta.4.exe</code>.</li>
+      <li>Follow the steps. "Lab Data Catalog" appears in the Start menu.</li>
+      <li>Open the app and choose the administrator's login name, display name and password (at least 10 characters). You are ready when the search page appears.</li>
+    </ol>
+    <p>The app follows the language of Windows. You can switch between English and Japanese at the top right at any time.</p>
+    <div class="warn">
+      <h3>Windows will show a warning</h3>
+      <p>The installer does not yet have a signature that proves who made it, so you may see "Windows protected your PC".</p>
+      <p>You can check the file before continuing. Run this in PowerShell, and compare the value with <code>SHA256SUMS.txt</code> on the <a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.4">release page</a>.</p>
+      <pre>Get-FileHash "$HOME\Downloads\labdata-setup-1.0.0-beta.4.exe"</pre>
+      <p>If they match, choose "More info", then "Run anyway". If not, delete the file without opening it. On a work or school computer, ask its administrator first.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="in">
+    <h2>How to use it</h2>
+    <div class="row">
+      <div>
+        <h3>Register an HDD</h3>
+        <ol>
+          <li>Press "Register HDD" and enter a name and storage place.</li>
+          <li>Put the ID you get (starting with <code>LAB-</code>) on the outside of the HDD.</li>
+          <li>Connect the HDD and press "Register a folder listing" to read it.</li>
+          <li>Check the counts and examples, then press "Send listing".</li>
+        </ol>
+        <p>When the contents change, press "Rescan". If you connect the wrong HDD, the app warns you and stops.</p>
+      </div>
+      <img src="hdds.png" width="1200" height="900" alt="List of HDDs with the status, owner and current location of each" loading="lazy">
+    </div>
+    <div class="row">
+      <div>
+        <h3>Find it and borrow it</h3>
+        <p>Enter part of a file or folder name. Words separated by spaces must all match, and upper and lower case are treated the same.</p>
+        <p>On the HDD's page you can record loans and returns, or report it missing. The next person can see who has it now.</p>
+      </div>
+      <img src="lend.png" width="1200" height="900" alt="An HDD's page showing who holds it, when it was lent, the due date and a button to record the return" loading="lazy">
+    </div>
+    <div class="row">
+      <div>
+        <h3>Browse folders</h3>
+        <p>If you cannot remember a file name, choose an HDD and open its folders one by one, without plugging it in.</p>
+        <p>You see file names, sizes and modified dates as they were when the HDD was registered.</p>
+      </div>
+      <img src="browse.png" width="1200" height="900" alt="Browse page with HDDs on the left and the files in a folder on the right" loading="lazy">
+    </div>
+    <div class="row">
+      <div>
+        <h3>Back up your records</h3>
+        <p>On the "Backup" page, set a location such as a USB drive and make a recovery key. While the app is running, it saves an encrypted backup once a day.</p>
+        <p><strong>Write the recovery key on paper and keep it away from the backup media.</strong> Without it, you cannot restore on another computer.</p>
+        <p>The backup contains the HDD records and file listings, not the research data on the HDDs.</p>
+      </div>
+      <img src="backup.png" width="1200" height="900" alt="Backup page with the backup location and recovery key settings" loading="lazy">
+    </div>
+    <p class="after">The <a href="https://github.com/HMYamano/labdata-catalog/blob/main/docs/manual.en.md">manual</a> explains how to search from other computers in the lab, hand over HDDs and restore on another computer. Sharing needs a certificate, and a check with your IT department.</p>
+  </div>
+</section>
+
+<section class="band" id="beta">
+  <div class="in">
+    <h2>What has not been tested yet</h2>
+    <p>This is a beta version. It has passed automated tests, and the developer has checked the main features by hand. These three things are still to be checked, so keep important records in another form too.</p>
+    <ul>
+      <li>Reading large numbers of files from external HDDs</li>
+      <li>Sharing on a real lab network</li>
+      <li>Installation and restore by someone other than the developer</li>
+    </ul>
+    <h2 class="after">Questions</h2>
+    <dl>
+      <dt>Does it work on a Mac?</dt>
+      <dd>The app is for Windows only. A Mac version is being considered.</dd>
+      <dt>How do I update?</dt>
+      <dd>Make a backup on the "Backup" page, stop sharing, close the app, and open the new installer. Your data is kept.</dd>
+      <dt>How do I remove the app?</dt>
+      <dd>Stop sharing and close the app. In Windows, open Settings → Apps → Installed apps, choose "Lab Data Catalog" and uninstall it.</dd>
+      <dt>What happens to my data if I remove the app?</dt>
+      <dd>It stays in <code>%LOCALAPPDATA%\labdata</code>. Delete that folder yourself if you no longer need it.</dd>
+      <dt>I found a problem.</dt>
+      <dd>Please report it on <a href="https://github.com/HMYamano/labdata-catalog/issues">GitHub Issues</a>. Anyone can read it, so leave out real file names and people's names.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="in">
+    <h2>Support development</h2>
+    <p>This is a personal project. If it helps you, you can support it through GitHub Sponsors. Every feature is available whether or not you do.</p>
+    <p><a class="get" href="https://github.com/sponsors/HMYamano">Open GitHub Sponsors</a></p>
+  </div>
+</section>
+</main>
+<footer class="band">
+  <div class="in">
+    <nav>
+      <a href="https://github.com/HMYamano/labdata-catalog">Source code</a>
+      <a href="https://github.com/HMYamano/labdata-catalog/releases">All versions</a>
+      <a href="https://github.com/HMYamano/labdata-catalog/blob/main/docs/manual.en.md">Manual</a>
+      <a href="https://github.com/HMYamano/labdata-catalog/blob/main/LICENSE">License (Apache-2.0)</a>
+      <a href="https://github.com/HMYamano/labdata-catalog/blob/main/SECURITY.md">Report a vulnerability</a>
+    </nav>
+    <p class="small">All names and data in the pictures are made up.</p>
+  </div>
+</footer>
+</body>
+</html>

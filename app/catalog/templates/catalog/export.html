@@ -1,16 +1,17 @@
 {% extends "catalog/base.html" %}
-{% block title %}書き出し{% endblock %}
-{% block heading %}一般形式で書き出す{% endblock %}
-{% block lead %}HDD {{ count.0 }}台、ファイル {{ count.1 }}件の一覧を、ほかのソフトで読める形にします。ファイルの中身とパスワードは入りません。{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "書き出し" %}{% endblock %}
+{% block heading %}{% translate "一般形式で書き出す" %}{% endblock %}
+{% block lead %}{% blocktranslate with n0=count.0 n1=count.1 %}HDD {{ n0 }}台、ファイル {{ n1 }}件の一覧を、ほかのソフトで読める形にします。ファイルの中身とパスワードは入りません。{% endblocktranslate %}{% endblock %}
 {% block content %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form method="post" class="fields card">{% csrf_token %}
-  <p class="warn">書き出したファイルは暗号化されません。受け取った人は誰でも、利用者の名前とすべてのファイル名を読めます。クラウドの同期フォルダには置かず、使い終わったら消してください。</p>
-  <label class="check"><input type="radio" name="kind" value="csv" required> <strong>CSV</strong><br><span class="hint">表計算ソフトで見るため。HDDの台帳（hdds.csv）とファイルの一覧（files.csv）。数式に見える名前は、先頭に「'」を付けて文字として扱います。Excelで開けるのは約104万行までです。</span></label>
-  <label class="check"><input type="radio" name="kind" value="jsonl"> <strong>JSON Lines</strong><br><span class="hint">別のシステムへ移すため。すべての項目を、元の表記のまま入れます。</span></label>
-  <label class="check"><input type="checkbox" name="understood" value="yes" required> 暗号化されないことを確かめました</label>
-  <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
-  <div class="inline"><button class="primary">書き出す</button><a class="button" href="/backup">戻る</a></div>
-  <p class="hint">この操作は履歴に残ります。件数が多いと、終わるまで数分かかることがあります。</p>
+  <p class="warn">{% translate "書き出したファイルは暗号化されません。受け取った人は誰でも、利用者の名前とすべてのファイル名を読めます。クラウドの同期フォルダには置かず、使い終わったら消してください。" %}</p>
+  <label class="check"><input type="radio" name="kind" value="csv" required> <strong>CSV</strong><br><span class="hint">{% translate "表計算ソフトで見るため。HDDの台帳（hdds.csv）とファイルの一覧（files.csv）。数式に見える名前は、先頭に「'」を付けて文字として扱います。Excelで開けるのは約104万行までです。" %}</span></label>
+  <label class="check"><input type="radio" name="kind" value="jsonl"> <strong>JSON Lines</strong><br><span class="hint">{% translate "別のシステムへ移すため。すべての項目を、元の表記のまま入れます。" %}</span></label>
+  <label class="check"><input type="checkbox" name="understood" value="yes" required> {% translate "暗号化されないことを確かめました" %}</label>
+  <label>{% translate "あなたのパスワード" %} <input name="password" type="password" autocomplete="current-password" required></label>
+  <div class="inline"><button class="primary">{% translate "書き出す" %}</button><a class="button" href="/backup">{% translate "戻る" %}</a></div>
+  <p class="hint">{% translate "この操作は履歴に残ります。件数が多いと、終わるまで数分かかることがあります。" %}</p>
 </form>
 {% endblock %}

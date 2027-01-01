@@ -4,7 +4,7 @@
 
 **[使い方とダウンロード](https://hmyamano.github.io/labdata-catalog/)** ｜ [手順書](docs/manual.md) ｜ [Releases](https://github.com/HMYamano/labdata-catalog/releases)
 
-*An offline Windows app for research labs: register file listings of unplugged hard drives, then search who has which drive. The interface is in Japanese.*
+**English**: An offline Windows app for research labs. Register file listings of unplugged hard drives, then search who has which drive. The app is available in English and Japanese. See the [website and download](https://hmyamano.github.io/labdata-catalog/en/) and the [manual](docs/manual.en.md).
 
 ![検索の画面](site/search.png)
 
@@ -12,6 +12,7 @@
 
 - HDDをつないで、ファイルの名前、大きさ、更新日時の一覧を登録する。**ファイルの中身は読まず、HDDには何も書き込みません。**
 - HDDを棚に戻したあとも、ファイル名の一部から、HDDのID、担当者、置き場所を探す。
+- 画面を日本語と英語で切り替える。
 - HDDを選び、検索せずにフォルダをたどって、ファイルの名前を見る。
 - 貸出、返却、所在不明、担当者の引き継ぎを記録する。
 - 研究室の中で、ほかのパソコンのブラウザから検索する（証明書が必要）。

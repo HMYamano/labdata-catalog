@@ -4,6 +4,7 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
+from django.utils.translation import gettext_lazy as tr_lazy
 
 
 class UserManager(BaseUserManager):
@@ -15,10 +16,10 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser):
-    username = models.CharField("ログイン名", max_length=50, unique=True)
-    display_name = models.CharField("表示名", max_length=50)
-    is_operator = models.BooleanField("運用担当者", default=False)
-    is_active = models.BooleanField("利用中", default=True)
+    username = models.CharField(tr_lazy("ログイン名"), max_length=50, unique=True)
+    display_name = models.CharField(tr_lazy("表示名"), max_length=50)
+    is_operator = models.BooleanField(tr_lazy("運用担当者"), default=False)
+    is_active = models.BooleanField(tr_lazy("利用中"), default=True)
     must_change_password = models.BooleanField(default=False)
     session_version = models.PositiveIntegerField(default=0)  # 停止のたびに増やし、古いログイン状態を無効にする
 
@@ -37,18 +38,18 @@ class LoginFailure(models.Model):
 
 class Hdd(models.Model):
     PREPARING, AVAILABLE, LOANED, MISSING, BROKEN, RETIRED = "preparing", "available", "loaned", "missing", "broken", "retired"
-    STATUSES = [(PREPARING, "登録準備中"), (AVAILABLE, "利用可"), (LOANED, "貸出中"), (MISSING, "所在不明"), (BROKEN, "故障"),
-                (RETIRED, "退役")]
+    STATUSES = [(PREPARING, tr_lazy("登録準備中")), (AVAILABLE, tr_lazy("利用可")), (LOANED, tr_lazy("貸出中")), (MISSING, tr_lazy("所在不明")), (BROKEN, tr_lazy("故障")),
+                (RETIRED, tr_lazy("退役"))]
     NORMAL, BACKUP, UNKNOWN = "normal", "backup", "unknown"
-    KINDS = [(NORMAL, "通常"), (BACKUP, "バックアップ"), (UNKNOWN, "未確認")]
+    KINDS = [(NORMAL, tr_lazy("通常")), (BACKUP, tr_lazy("バックアップ")), (UNKNOWN, tr_lazy("未確認"))]
 
     code = models.CharField("HDD ID", max_length=13, unique=True)
-    name = models.CharField("HDD名", max_length=100)
+    name = models.CharField(tr_lazy("HDD名"), max_length=100)
     name_norm = models.CharField(max_length=400)  # 検索用表記
-    location = models.CharField("保管場所", max_length=200, blank=True)
-    owner = models.ForeignKey(User, on_delete=models.PROTECT, related_name="hdds", verbose_name="担当者")
-    holder = models.ForeignKey(User, on_delete=models.PROTECT, related_name="held_hdds", verbose_name="保持者")
-    kind = models.CharField("区分", max_length=10, choices=KINDS, default=NORMAL)
+    location = models.CharField(tr_lazy("保管場所"), max_length=200, blank=True)
+    owner = models.ForeignKey(User, on_delete=models.PROTECT, related_name="hdds", verbose_name=tr_lazy("担当者"))
+    holder = models.ForeignKey(User, on_delete=models.PROTECT, related_name="held_hdds", verbose_name=tr_lazy("保持者"))
+    kind = models.CharField(tr_lazy("区分"), max_length=10, choices=KINDS, default=NORMAL)
     status = models.CharField(max_length=10, choices=STATUSES, default=PREPARING)
     created_at = models.DateTimeField(default=timezone.now)
 
@@ -57,7 +58,7 @@ class HddAlias(models.Model):
     """旧ID（HDD-007 など）。検索用の別名。"""
 
     hdd = models.ForeignKey(Hdd, on_delete=models.CASCADE, related_name="aliases")
-    text = models.CharField("旧ID", max_length=50)
+    text = models.CharField(tr_lazy("旧ID"), max_length=50)
     norm = models.CharField(max_length=200, db_index=True)  # 小文字にそろえ、空白とハイフンを除いたもの
 
     class Meta:
@@ -82,8 +83,8 @@ class Scope(models.Model):
     EVERYONE = "all"  # 公開設定。v1.0は「全員」だけ。ほかの値は「担当者のみ」として扱う（第4節）
 
     hdd = models.ForeignKey(Hdd, on_delete=models.PROTECT, related_name="scopes")
-    name = models.CharField("範囲名", max_length=100)
-    visibility = models.CharField("公開設定", max_length=10, default=EVERYONE)
+    name = models.CharField(tr_lazy("範囲名"), max_length=100)
+    visibility = models.CharField(tr_lazy("公開設定"), max_length=10, default=EVERYONE)
     current_scan = models.ForeignKey("Scan", null=True, on_delete=models.PROTECT, related_name="+")
     previous_scan = models.ForeignKey("Scan", null=True, on_delete=models.PROTECT, related_name="+")  # 1世代前
     last_success_at = models.DateTimeField(null=True)

@@ -1,5 +1,7 @@
 // 画面で共通に使う処理。通信先は、このサーバーだけ。
 
+import { t } from './words.js';
+
 export const $ = (id) => document.getElementById(id);
 
 export class ApiError extends Error {
@@ -21,19 +23,19 @@ export async function api(path, body) {
       body: JSON.stringify(body || {}),
     });
   } catch {
-    throw new ApiError('サーバーにつながりません。', 0);
+    throw new ApiError(t('サーバーにつながりません。'), 0);
   }
   let data = null;
   try { data = await response.json(); } catch { /* 下で扱う */ }
   if (!response.ok || data === null) {
-    const message = response.status === 401 ? 'ログインの期限が切れました。もう一度ログインしてください。'
-      : (data && data.error) || 'サーバーでエラーが起きました（' + response.status + '）。';
+    const message = response.status === 401 ? t('ログインの期限が切れました。もう一度ログインしてください。')
+      : (data && data.error) || t('サーバーでエラーが起きました（{0}）。', response.status);
     throw new ApiError(message, response.status);
   }
   return data;
 }
 
-export const formatInt = (n) => Number(n).toLocaleString('ja-JP');
+export const formatInt = (n) => Number(n).toLocaleString(document.documentElement.lang);
 
 export function formatBytes(n) {
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -45,7 +47,7 @@ export function formatBytes(n) {
 
 export function formatDate(ms) {
   const d = new Date(ms);
-  if (Number.isNaN(d.getTime())) return '不明';
+  if (Number.isNaN(d.getTime())) return t('不明');
   const p = (n) => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
 }

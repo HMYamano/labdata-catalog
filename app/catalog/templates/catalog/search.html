@@ -1,26 +1,27 @@
 {% extends "catalog/base.html" %}
-{% block title %}検索{% endblock %}
-{% block heading %}ファイルを探す{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "検索" %}{% endblock %}
+{% block heading %}{% translate "ファイルを探す" %}{% endblock %}
 {% block script %}<script type="module" src="/static/catalog/search.js"></script>{% endblock %}
 {% block content %}
 <form id="search" class="search" role="search">
   <div class="searchbox">
-    <input id="q" type="search" maxlength="1000" autocomplete="off" autofocus aria-label="検索語"
-           placeholder="ファイル名、フォルダ名、HDD ID">
-    <button class="primary">検索</button>
+    <input id="q" type="search" maxlength="1000" autocomplete="off" autofocus aria-label="{% translate '検索語' %}"
+           placeholder="{% translate 'ファイル名、フォルダ名、HDD ID' %}">
+    <button class="primary">{% translate "検索" %}</button>
   </div>
   <div class="options">
-    <label><input id="backup" type="checkbox"> バックアップ用HDDの中も表示</label>
+    <label><input id="backup" type="checkbox"> {% translate "バックアップ用HDDの中も表示" %}</label>
     <details>
-      <summary>HDDや担当者で絞り込む</summary>
+      <summary>{% translate "HDDや担当者で絞り込む" %}</summary>
       <div class="filters">
-        <label>HDD名 <input id="hdd-name" maxlength="100" autocomplete="off"></label>
+        <label>{% translate "HDD名" %} <input id="hdd-name" maxlength="100" autocomplete="off"></label>
         <label>HDD ID <input id="hdd" maxlength="30" autocomplete="off"></label>
-        <label>担当者
-          <select id="owner"><option value="">すべて</option>
+        <label>{% translate "担当者" %}
+          <select id="owner"><option value="">{% translate "すべて" %}</option>
             {% for o in owners %}<option value="{{ o.pk|stringformat:"d" }}">{{ o.display_name }}</option>{% endfor %}
           </select></label>
-        <button id="clear" type="button">条件を消す</button>
+        <button id="clear" type="button">{% translate "条件を消す" %}</button>
       </div>
     </details>
   </div>
@@ -29,13 +30,13 @@
 <ul id="hdds"></ul>
 <div class="card table" id="results-card" hidden>
 <table id="results" class="stack" hidden>
-  <thead><tr><th>ファイル</th><th>入っているHDD</th><th>担当者と場所</th><th>ファイルの情報</th></tr></thead>
+  <thead><tr><th>{% translate "ファイル" %}</th><th>{% translate "入っているHDD" %}</th><th>{% translate "担当者と場所" %}</th><th>{% translate "ファイルの情報" %}</th></tr></thead>
   <tbody></tbody>
 </table>
 </div>
-<button id="more" type="button" hidden>次の50件</button>
+<button id="more" type="button" hidden>{% translate "次の50件" %}</button>
 <div id="tips" class="tips">
-  <p>空白で区切ると、すべての語を含むものを探します。大文字と小文字、全角と半角は区別しません。</p>
-  <p><kbd>/</kbd> 検索の欄へ　<kbd>↓</kbd> <kbd>↑</kbd> 結果を移動　<kbd>Enter</kbd> そのHDDを開く</p>
+  <p>{% translate "空白で区切ると、すべての語を含むものを探します。大文字と小文字、全角と半角は区別しません。" %}</p>
+  <p><kbd>/</kbd> {% translate "検索の欄へ　" %}<kbd>↓</kbd> <kbd>↑</kbd> {% translate "結果を移動　" %}<kbd>Enter</kbd> {% translate "そのHDDを開く" %}</p>
 </div>
 {% endblock %}

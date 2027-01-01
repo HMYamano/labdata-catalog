@@ -41,7 +41,7 @@ jobs:
           New-Item -ItemType Directory $data | Out-Null
           Set-Content "$data\mark.txt" "keep"
           foreach ($i in 1, 2) {  # 2回目は、上から入れ直す
-            $p = Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+            $p = Start-Process $setup "/LANG=ja /VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
             if ($p.ExitCode) { throw "install $i : $($p.ExitCode)" }
           }
           uv run --locked python -B -c "import sys, pathlib; sys.path.insert(0, 'tools'); import make_kit; print(make_kit.check(pathlib.Path(sys.argv[1])))" $app
@@ -75,6 +75,14 @@ jobs:
           if (Test-Path "$app\app") { throw "app remains" }
           if (Test-Path "$([Environment]::GetFolderPath('Desktop'))\ラボのデータ管理.lnk") { throw "shortcut remains" }
           if (-not (Test-Path "$data\mark.txt")) { throw "data is gone" }
+          # 言語を指定しなければ、Windowsの言語（この環境では英語）になる
+          $p = Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($p.ExitCode) { throw "install en: $($p.ExitCode)" }
+          foreach ($place in "Desktop", "Programs") {
+            if (-not (Test-Path "$([Environment]::GetFolderPath($place))\Lab Data Catalog.lnk")) { throw "english shortcut: $place" }
+          }
+          $p = Start-Process "$app\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($p.ExitCode) { throw "uninstall en: $($p.ExitCode)" }
       - name: Releasesに置く
         env:
           GH_TOKEN: ${{ github.token }}

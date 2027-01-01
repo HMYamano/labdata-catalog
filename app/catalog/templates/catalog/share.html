@@ -1,57 +1,58 @@
 {% extends "catalog/base.html" %}
-{% block title %}共有{% endblock %}
-{% block heading %}共有{% endblock %}
-{% block lead %}ほかの人が、自分のパソコンのブラウザから検索できるようにします。HDDの読み取りと登録は、共有してもこのアプリだけで行います。{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "共有" %}{% endblock %}
+{% block heading %}{% translate "共有" %}{% endblock %}
+{% block lead %}{% translate "ほかの人が、自分のパソコンのブラウザから検索できるようにします。HDDの読み取りと登録は、共有してもこのアプリだけで行います。" %}{% endblock %}
 {% block content %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <section class="card">
   {% if status %}
-  <h2><span class="badge ok">共有中</span></h2>
-  <p>次のURLを、使う人に伝えてください。</p>
-  <p class="url"><span id="share-url" class="code">{{ status.url }}</span> <button type="button" class="copy" data-copy="{{ status.url }}">URLをコピー</button></p>
-  <p class="note">{{ status.since }} から共有しています。この窓を閉じても続きます。パソコンの再起動、サインアウト、スリープでは止まるので、そのあとは、この画面から始め直してください。</p>
-  <form method="post">{% csrf_token %}<button id="share-stop" name="action" value="stop" class="danger">共有を止める</button></form>
+  <h2><span class="badge ok">{% translate "共有中" %}</span></h2>
+  <p>{% translate "次のURLを、使う人に伝えてください。" %}</p>
+  <p class="url"><span id="share-url" class="code">{{ status.url }}</span> <button type="button" class="copy" data-copy="{{ status.url }}">{% translate "URLをコピー" %}</button></p>
+  <p class="note">{% blocktranslate with since=status.since %}{{ since }} から共有しています。この窓を閉じても続きます。パソコンの再起動、サインアウト、スリープでは止まるので、そのあとは、この画面から始め直してください。{% endblocktranslate %}</p>
+  <form method="post">{% csrf_token %}<button id="share-stop" name="action" value="stop" class="danger">{% translate "共有を止める" %}</button></form>
   {% else %}
-  <h2><span class="badge">共有していません</span></h2>
+  <h2><span class="badge">{% translate "共有していません" %}</span></h2>
   {% if problems %}
-  <p>始めるには、次のことが必要です。</p>
+  <p>{% translate "始めるには、次のことが必要です。" %}</p>
   <ul id="problems">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
   {% else %}
   <form method="post" class="fields" id="share-start">{% csrf_token %}
-    <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
-    <button name="action" value="start" class="primary">共有を始める</button>
+    <label>{% translate "あなたのパスワード" %} <input name="password" type="password" autocomplete="current-password" required></label>
+    <button name="action" value="start" class="primary">{% translate "共有を始める" %}</button>
   </form>
   {% endif %}
   {% endif %}
 </section>
 {% if not status %}
 <section class="card">
-  <h2>1 名前とアドレス</h2>
+  <h2>{% translate "1 名前とアドレス" %}</h2>
   <form method="post" class="fields" id="share-config">{% csrf_token %}
-    <label>共有で使う名前 <span class="hint">証明書に書かれた名前と同じもの（例：labdata.example.ac.jp）</span>
+    <label>{% translate "共有で使う名前" %} <span class="hint">{% translate "証明書に書かれた名前と同じもの（例：labdata.example.ac.jp）" %}</span>
       <input name="host" value="{{ config.host }}" maxlength="253" autocomplete="off" required></label>
-    <label>このパソコンのアドレス <span class="hint">IPv4アドレス（例：192.168.1.20）</span>
+    <label>{% translate "このパソコンのアドレス" %} <span class="hint">{% translate "IPv4アドレス（例：192.168.1.20）" %}</span>
       <input name="address" value="{{ config.address }}" maxlength="15" autocomplete="off" required></label>
-    <label>番号（ポート） <span class="hint">ふつうは 8443 のまま</span>
+    <label>{% translate "番号（ポート）" %} <span class="hint">{% translate "ふつうは 8443 のまま" %}</span>
       <input name="port" value="{% if config.port %}{{ config.port|stringformat:"s" }}{% else %}8443{% endif %}" maxlength="5" inputmode="numeric" autocomplete="off" required></label>
-    <label>接続を許可する範囲 <span class="hint">研究室か学内のアドレスの範囲。複数はカンマで区切る（例：192.168.1.0/24）</span>
+    <label>{% translate "接続を許可する範囲" %} <span class="hint">{% translate "研究室か学内のアドレスの範囲。複数はカンマで区切る（例：192.168.1.0/24）" %}</span>
       <input name="allow" value="{{ config.allow }}" maxlength="300" autocomplete="off" required></label>
-    <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
-    <button name="action" value="config">保存する</button>
+    <label>{% translate "あなたのパスワード" %} <input name="password" type="password" autocomplete="current-password" required></label>
+    <button name="action" value="config">{% translate "保存する" %}</button>
   </form>
 </section>
 <section class="card">
-  <h2>2 証明書</h2>
+  <h2>{% translate "2 証明書" %}</h2>
   {% if certificate and not certificate.problem %}
-  <p>期限：{{ certificate.not_after|date:"Y-m-d" }}（あと{{ certificate.days }}日）
-    {% if certificate.days <= warn_days %}<span class="badge warn">入れ替えの時期</span>{% endif %}</p>
-  {% if not certificate.trusted %}<p class="warn">このパソコンでは、まだ信頼されていない証明書です。使う人のパソコンで信頼の設定をしないと、ブラウザに警告が出ます。警告を無視して使わないでください。</p>{% endif %}
+  <p>{% blocktranslate with not_after=certificate.not_after|date:"Y-m-d" days=certificate.days %}期限：{{ not_after }}（あと{{ days }}日）{% endblocktranslate %}
+    {% if certificate.days <= warn_days %}<span class="badge warn">{% translate "入れ替えの時期" %}</span>{% endif %}</p>
+  {% if not certificate.trusted %}<p class="warn">{% translate "このパソコンでは、まだ信頼されていない証明書です。使う人のパソコンで信頼の設定をしないと、ブラウザに警告が出ます。警告を無視して使わないでください。" %}</p>{% endif %}
   {% endif %}
   <form method="post" enctype="multipart/form-data" class="fields" id="share-certificate">{% csrf_token %}
-    <label>証明書 <span class="hint">PEM形式。中間証明書がある場合は、同じファイルに続けて入れる</span> <input name="cert" type="file" required></label>
-    <label>秘密鍵 <span class="hint">PEM形式、合言葉なし。このパソコンの外には送りません</span> <input name="key" type="file" required></label>
-    <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
-    <button name="action" value="certificate">証明書を入れる</button>
+    <label>{% translate "証明書" %} <span class="hint">{% translate "PEM形式。中間証明書がある場合は、同じファイルに続けて入れる" %}</span> <input name="cert" type="file" required></label>
+    <label>{% translate "秘密鍵" %} <span class="hint">{% translate "PEM形式、合言葉なし。このパソコンの外には送りません" %}</span> <input name="key" type="file" required></label>
+    <label>{% translate "あなたのパスワード" %} <input name="password" type="password" autocomplete="current-password" required></label>
+    <button name="action" value="certificate">{% translate "証明書を入れる" %}</button>
   </form>
 </section>
 {% endif %}

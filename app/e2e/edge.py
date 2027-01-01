@@ -22,6 +22,7 @@ class Edge:
             "--disable-background-networking", "--disable-sync", "--disable-component-update", "--disable-extensions",
             # share.test は、共有の試験で使う架空の名前。このPCの中だけにつなぐ
             "--host-resolver-rules=MAP share.test 127.0.0.1 , MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "--window-size=1200,900",
+            "--lang=ja", "--accept-lang=ja",  # パソコンの言語が何でも、日本語の画面で試す
             *options, "about:blank",
         ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = profile / "DevToolsActivePort"

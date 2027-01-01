@@ -12,11 +12,14 @@ from datetime import UTC, datetime, timedelta
 from django.conf import settings
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
+from django.utils.translation import gettext as tr
+from django.utils.translation import gettext_lazy as tr_lazy
 
 from . import access, ids
 from .accounts import log
 from .models import File, Hdd, Scan, ScanChunk, Scope
 from .text import normalize
+from .words import recorded
 
 MAX_CHUNK_FILES = 5000
 MAX_PATH = 32767  # Windowsで扱えるパスの上限
@@ -27,7 +30,7 @@ SAMPLES = 10
 ABANDONED = timedelta(hours=24)
 CLOCK_GAP = timedelta(minutes=10)  # 登録する人のPCとサーバーの、時計のずれの許容
 DELETE_BATCH = 20_000
-REASONS = {"cleanup": "大幅に整理した", "moved": "フォルダを移動した", "replaced": "中身を入れ替えた", "other": "その他"}
+REASONS = {"cleanup": tr_lazy("大幅に整理した"), "moved": tr_lazy("フォルダを移動した"), "replaced": tr_lazy("中身を入れ替えた"), "other": tr_lazy("その他")}
 _BAD_PATH = re.compile(r"[\x00-\x1f\\]|(^|/)\.{0,2}(/|$)|^[A-Za-z]:")
 
 
@@ -70,41 +73,41 @@ def _scanned_at(ms):
     except (OverflowError, OSError, ValueError):
         when = None
     if when is None or when > now + CLOCK_GAP:
-        raise _bad("HDDを読んだ日時が正しくありません。パソコンの時計を確かめて、もう一度読み取ってください。")
+        raise _bad(tr("HDDを読んだ日時が正しくありません。パソコンの時計を確かめて、もう一度読み取ってください。"))
     return min(when, now)
 
 
 def check_hdd(user, code, id_tail) -> Hdd:
     """一覧を登録してよい場所、人、HDDかを確かめる。"""
     if not settings.SCAN_ALLOWED:
-        raise Refused("HDDの読み取りと登録は、管理用のパソコンのアプリで行います。", 403)
+        raise Refused(tr("HDDの読み取りと登録は、管理用のパソコンのアプリで行います。"), 403)
     hdd = access.get_hdd_to_register(user, code if isinstance(code, str) else "")
     if hdd.status == Hdd.RETIRED:
-        raise Refused("退役したHDDです。登録するには、先に「退役を取り消す」を行ってください。")
+        raise Refused(tr("退役したHDDです。登録するには、先に「退役を取り消す」を行ってください。"))
     if not ids.tail_matches(hdd.code, id_tail):
-        raise _bad("外装のIDの末尾4文字が、選んだHDDのIDと合いません。HDDを取り違えていないか確かめてください。")
+        raise _bad(tr("外装のIDの末尾4文字が、選んだHDDのIDと合いません。HDDを取り違えていないか確かめてください。"))
     return hdd
 
 
 def start(user, code, id_tail, scope_id=None, scope_name=None, scanned_at=None, kind=None) -> Scan:
     hdd = check_hdd(user, code, id_tail)
     if kind not in (None, Hdd.NORMAL, Hdd.BACKUP):
-        raise _bad("区分が正しくありません。")
+        raise _bad(tr("区分が正しくありません。"))
     scanned_at = _scanned_at(scanned_at)
     with transaction.atomic():
         if scope_id is not None:
             scope = Scope.objects.filter(pk=scope_id, hdd=hdd).first() if _is_int(scope_id) else None
             if scope is None:
-                raise Refused("登録範囲が見つかりません。", 404)
+                raise Refused(tr("登録範囲が見つかりません。"), 404)
         else:
             name = scope_name.strip() if isinstance(scope_name, str) else ""
             if not 1 <= len(name) <= 100:
-                raise _bad("範囲名を100文字までで入力してください。")
+                raise _bad(tr("範囲名を100文字までで入力してください。"))
             scope, _ = Scope.objects.get_or_create(hdd=hdd, name=name)
             if scope.current_scan_id:
-                raise Refused("同じ名前の登録範囲があります。更新する場合は、その範囲を選んでください。")
+                raise Refused(tr("同じ名前の登録範囲があります。更新する場合は、その範囲を選んでください。"))
         if scanned_at and scope.last_success_at and scanned_at < scope.last_success_at:
-            raise Refused("この一覧は、前回の登録より古いものです。HDDをもう一度読み取ってください。")
+            raise Refused(tr("この一覧は、前回の登録より古いものです。HDDをもう一度読み取ってください。"))
         # 同じ範囲の、終わっていない読み取りは取り消す（やり直しで重複させない）
         scope.scans.filter(state__in=(Scan.RECEIVING, Scan.READY)).update(state=Scan.CANCELLED)
         scan = Scan.objects.create(scope=scope, user=user, base_scan_id=scope.current_scan_id, started_at=timezone.now(),
@@ -116,23 +119,23 @@ def start(user, code, id_tail, scope_id=None, scope_name=None, scanned_at=None, 
 def add_chunk(user, pk: int, index, files) -> int:
     access.get_own_scan(user, pk)  # 形式より先に、権限を確かめる
     if not _is_int(index) or not isinstance(files, list) or not 1 <= len(files) <= MAX_CHUNK_FILES:
-        raise _bad("一覧の形式が正しくありません。")
+        raise _bad(tr("一覧の形式が正しくありません。"))
     rows = []
     for f in files:
         if not (isinstance(f, list) and len(f) == 3 and _good_path(f[0]) and _is_int(f[1]) and _is_int(f[2], -MAX_INT)):
-            raise _bad("一覧に、受け付けられない項目があります。")
+            raise _bad(tr("一覧に、受け付けられない項目があります。"))
         rows.append((pk, f[0], normalize(f[0]), f[1], f[2], False))
     if len({r[1] for r in rows}) != len(rows):
-        raise _bad("一覧に、同じ場所が重複しています。")
+        raise _bad(tr("一覧に、同じ場所が重複しています。"))
     digest = hashlib.sha256(json.dumps(files).encode()).hexdigest()
     with transaction.atomic():
         scan = access.get_own_scan(user, pk)
         if scan.state != Scan.RECEIVING:
-            raise Refused("この読み取りは、一覧を受け付ける状態ではありません。もう一度読み取ってください。")
+            raise Refused(tr("この読み取りは、一覧を受け付ける状態ではありません。もう一度読み取ってください。"))
         same = ScanChunk.objects.filter(scan=scan, index=index).first()
         if same:  # 応答が届かず、同じ分がもう一度送られた
             if same.digest != digest:
-                raise Refused("送り直された一覧の内容が、前と違います。もう一度読み取ってください。")
+                raise Refused(tr("送り直された一覧の内容が、前と違います。もう一度読み取ってください。"))
             return same.count
         ScanChunk.objects.create(scan=scan, index=index, count=len(rows), digest=digest)
         if not scan.has_files:
@@ -140,7 +143,7 @@ def add_chunk(user, pk: int, index, files) -> int:
         try:
             _insert(rows)
         except IntegrityError:
-            raise Refused("一覧に、同じ場所が重複しています。もう一度読み取ってください。") from None
+            raise Refused(tr("一覧に、同じ場所が重複しています。もう一度読み取ってください。")) from None
     return len(rows)
 
 
@@ -155,16 +158,16 @@ def _insert(rows) -> None:
 
 def _check_unreadable(items) -> list:
     if not isinstance(items, list) or len(items) > MAX_UNREADABLE:
-        raise _bad("読めなかった場所が多すぎるか、形式が正しくありません。")
+        raise _bad(tr("読めなかった場所が多すぎるか、形式が正しくありません。"))
     result = []
     for u in items:
         if not isinstance(u, dict) or u.get("kind") not in ("folder", "file"):
-            raise _bad("読めなかった場所の形式が正しくありません。")
+            raise _bad(tr("読めなかった場所の形式が正しくありません。"))
         if u.get("path") == "":
-            raise _bad("選んだフォルダ自体を読めませんでした。前回の一覧はそのまま残っています。")
+            raise _bad(tr("選んだフォルダ自体を読めませんでした。前回の一覧はそのまま残っています。"))
         error = u.get("error")
         if not _good_path(u.get("path")) or not isinstance(error, str) or not re.fullmatch(r"[A-Za-z]{1,50}", error):
-            raise _bad("読めなかった場所の形式が正しくありません。")
+            raise _bad(tr("読めなかった場所の形式が正しくありません。"))
         result.append({"path": u["path"], "kind": u["kind"], "error": error})
     return result
 
@@ -185,17 +188,17 @@ def finish(user, pk: int, chunks, total, unreadable) -> dict:
     """全件の受領を確かめ、前回の一覧と比べる。まだ検索には反映しない。"""
     access.get_own_scan(user, pk)
     if not _is_int(chunks) or not _is_int(total):
-        raise _bad("件数の形式が正しくありません。")
+        raise _bad(tr("件数の形式が正しくありません。"))
     unreadable = _check_unreadable(unreadable)
     with transaction.atomic():
         scan = access.get_own_scan(user, pk)
         if scan.state == Scan.READY:
             return scan.preview
         if scan.state != Scan.RECEIVING:
-            raise Refused("この読み取りは終わっています。もう一度読み取ってください。")
+            raise Refused(tr("この読み取りは終わっています。もう一度読み取ってください。"))
         got = list(ScanChunk.objects.filter(scan=scan).order_by("index").values_list("index", "count"))
         if [i for i, _ in got] != list(range(chunks)) or sum(c for _, c in got) != total:
-            raise Refused("一覧の一部が届いていません。もう一度送ってください。")
+            raise Refused(tr("一覧の一部が届いていません。もう一度送ってください。"))
         carried = _carry_over(scan, unreadable)
         scan.preview = _compare(scan, total, carried)
         scan.unreadable = unreadable
@@ -257,12 +260,12 @@ def apply(user, pk: int, id_tail=None, reason=None, samples_checked=None) -> Sca
         if scan.state == Scan.APPLIED and scope.current_scan_id == scan.pk:
             return scan  # 応答が届かず、もう一度送られた
         if scan.state != Scan.READY or scope.current_scan_id != scan.base_scan_id:
-            raise Refused("この読み取りは確定できません。もう一度読み取ってください。")
+            raise Refused(tr("この読み取りは確定できません。もう一度読み取ってください。"))
         verdict = scan.preview["verdict"]
         if verdict == "low" and not (ids.tail_matches(hdd.code, id_tail) and reason in REASONS):
-            raise Refused("別のHDDまたは別のフォルダの可能性があります。続けるには、IDの再入力と理由の選択が必要です。")
+            raise Refused(tr("別のHDDまたは別のフォルダの可能性があります。続けるには、IDの再入力と理由の選択が必要です。"))
         if verdict == "small" and samples_checked is not True:
-            raise Refused("前回と今回の一覧の例を見比べて、確認してください。")
+            raise Refused(tr("前回と今回の一覧の例を見比べて、確認してください。"))
         scan.state = Scan.APPLIED
         scan.finished_at = timezone.now()
         scan.reason = reason if verdict == "low" else ""
@@ -271,20 +274,20 @@ def apply(user, pk: int, id_tail=None, reason=None, samples_checked=None) -> Sca
         scope.current_scan = scan
         scope.last_success_at = scan.scanned_at or scan.finished_at
         scope.save()
-        before = hdd.get_status_display()
+        before = recorded(hdd.get_status_display)
         if hdd.status != Hdd.LOANED:  # 読み取れたので、所在不明と故障は解ける
             hdd.status = Hdd.LOANED if hdd.loans.filter(returned_at=None).exists() else Hdd.AVAILABLE
-            if before != hdd.get_status_display():
-                log(user, "hdd.status", hdd.code, before=before, after=hdd.get_status_display())
+            if before != recorded(hdd.get_status_display):
+                log(user, "hdd.status", hdd.code, before=before, after=recorded(hdd.get_status_display))
         if scan.new_kind and scan.new_kind != hdd.kind:  # 区分は、一覧と同時に変える（T10）
-            before = hdd.get_kind_display()
+            before = recorded(hdd.get_kind_display)
             hdd.kind = scan.new_kind
-            log(user, "hdd.kind", hdd.code, before=before, after=hdd.get_kind_display())
+            log(user, "hdd.kind", hdd.code, before=before, after=recorded(hdd.get_kind_display))
         hdd.save(update_fields=["status", "kind"])
         rate = scan.preview["rate"]
         log(user, "scan.apply", hdd.code, before=f"{scan.preview['previous']}件",
             after=f"{scan.file_count}件" + ("" if rate is None else f"、一致率{rate:.0%}")
-            + (f"、理由：{REASONS[reason]}" if scan.reason else ""))
+            + (f"、理由：{recorded(lambda: REASONS[reason])}" if scan.reason else ""))
     purge()
     return scan
 
@@ -309,16 +312,16 @@ def restore_previous(user, code: str, scope_id: int) -> Scope:
     with transaction.atomic():
         scope = access.visible_scopes(user).select_related("previous_scan", "current_scan").filter(hdd=hdd, pk=scope_id).first()
         if scope is None:
-            raise Refused("登録範囲が見つかりません。", 404)
+            raise Refused(tr("登録範囲が見つかりません。"), 404)
         target, current = scope.previous_scan, scope.current_scan
         if target is None:
-            raise Refused("戻せる一覧がありません。")
+            raise Refused(tr("戻せる一覧がありません。"))
         with connection.cursor() as cursor:
             cursor.execute("DELETE FROM catalog_file WHERE scan_id = %s", [target.pk])  # 消し残りがあれば、先に消す
             cursor.execute(f"INSERT INTO catalog_file ({_COLUMNS}) SELECT {_COLUMNS} FROM catalog_previousfile"
                            " WHERE scan_id = %s", [target.pk])
             if cursor.rowcount != target.file_count:
-                raise Refused("前の一覧の件数が合わないため、戻していません。今の一覧はそのままです。")
+                raise Refused(tr("前の一覧の件数が合わないため、戻していません。今の一覧はそのままです。"))
         _keep_previous(scope, current.pk)
         scope.scans.filter(state__in=(Scan.RECEIVING, Scan.READY)).update(state=Scan.CANCELLED)
         target.has_files = True

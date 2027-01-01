@@ -1,0 +1,1473 @@
+# ラボのデータ管理システム：英語の訳（決定021）。変えたら tools/words.py を動かす
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: en\n"
+
+msgid "%(code)s（IDは変わりません）"
+msgstr "%(code)s (the ID does not change)"
+
+msgid "%(display_name)sさんのHDDを、代わりに登録しています。本人から預かったHDDか、フォルダを全員に見せてよいかを確かめてください。"
+msgstr "You are registering an HDD that belongs to %(display_name)s on their behalf. Make sure they gave it to you, or that everyone may see its folders."
+
+msgid "%(display_name)sさんの仮パスワード"
+msgstr "Temporary password for %(display_name)s"
+
+msgid "%(display_name)sさんの引き継ぎ"
+msgstr "Handover: %(display_name)s"
+
+msgid "%(display_name)sさんの手元"
+msgstr "With %(display_name)s"
+
+msgid "%(display_name)s（%(username)s）"
+msgstr "%(display_name)s (%(username)s)"
+
+msgid "%(files)s件"
+msgstr "%(files)s files"
+
+msgid "%(hdds)s台"
+msgstr "%(hdds)s HDDs"
+
+msgid "%(name)s（%(code)s）"
+msgstr "%(name)s (%(code)s)"
+
+msgid "%(name)s（再スキャン）"
+msgstr "%(name)s (rescan)"
+
+msgid "%(since)s から共有しています。この窓を閉じても続きます。パソコンの再起動、サインアウト、スリープでは止まるので、そのあとは、この画面から始め直してください。"
+msgstr "Shared since %(since)s. Sharing continues after you close this window. It stops when the computer restarts, signs out or sleeps; start it again from this page."
+
+msgid "%(unreadable)sか所"
+msgstr "%(unreadable)s places"
+
+msgid "- ラボのデータ管理システム"
+msgstr "- Lab Data Catalog"
+
+msgid "1 HDDを読み取る"
+msgstr "1 Read the HDD"
+
+msgid "1 ファイルと復旧鍵を選ぶ"
+msgstr "1 Choose the file and recovery key"
+
+msgid "1 一覧ファイルを選ぶ"
+msgstr "1 Choose a listing file"
+
+msgid "1 保存先"
+msgstr "1 Backup location"
+
+msgid "1 名前とアドレス"
+msgstr "1 Name and address"
+
+msgid "1 選ぶ"
+msgstr "1 Choose"
+
+msgid "10文字以上"
+msgstr "At least 10 characters"
+
+msgid "2 中身を確かめる"
+msgstr "2 Check the contents"
+
+msgid "2 復旧鍵"
+msgstr "2 Recovery key"
+
+msgid "2 証明書"
+msgstr "2 Certificate"
+
+msgid "2 読み取り"
+msgstr "2 Read"
+
+msgid "2つのパスワードが違います。"
+msgstr "The two passwords do not match."
+
+msgid "3 確認"
+msgstr "3 Review"
+
+msgid "3 送る内容の確認"
+msgstr "3 Review what will be sent"
+
+msgid "30日以上"
+msgstr "Over 30 days"
+
+msgid "4 前回との違い"
+msgstr "4 Changes"
+
+msgid "HDD %(n0)s台、ファイル %(n1)s件の一覧を、ほかのソフトで読める形にします。ファイルの中身とパスワードは入りません。"
+msgstr "Exports the listing (HDDs: %(n0)s, files: %(n1)s) in a form other software can read. File contents and passwords are not included."
+
+msgid "HDD {0}台、ファイル {1}件"
+msgstr "HDDs: {0}, files: {1}"
+
+msgid "HDDかフォルダを選んで読み取る"
+msgstr "Choose an HDD or folder and read it"
+
+msgid "HDDの区分"
+msgstr "HDD type"
+
+msgid "HDDの外装に貼ったIDの、末尾4文字"
+msgstr "Last 4 characters of the ID on the HDD label"
+
+msgid "HDDの情報を変更"
+msgstr "Edit HDD"
+
+msgid "HDDの現物を置く部屋や棚（例：実験室 棚2）。パソコンのフォルダの場所ではありません。空欄でもかまいません。"
+msgstr "The room or shelf where the HDD is kept (e.g. Lab, shelf 2). Not a folder on the computer. May be left blank."
+
+msgid "HDDの画面へ"
+msgstr "Go to the HDD page"
+
+msgid "HDDの登録は、管理用のパソコンのアプリで行います。"
+msgstr "HDDs are registered in the app on the management computer."
+
+msgid "HDDの読み取りと登録は、管理用のパソコンのアプリで行います。"
+msgstr "HDDs are read and registered in the app on the management computer."
+
+msgid "HDDや担当者で絞り込む"
+msgstr "Filter by HDD or owner"
+
+msgid "HDDをこのパソコンにつないでから、下の欄を入れてボタンを押します。"
+msgstr "Connect the HDD to this computer, fill in the fields below, then press the button."
+
+msgid "HDDを登録"
+msgstr "Register HDD"
+
+msgid "HDDを絞り込む"
+msgstr "Filter HDDs"
+
+msgid "HDDを読んだ日時が正しくありません。パソコンの時計を確かめて、もう一度読み取ってください。"
+msgstr "The date the HDD was read is not valid. Check the computer's clock and read the HDD again."
+
+msgid "HDDを選ぶと、登録したときのフォルダとファイルの名前が見られます。HDDをつなぐ必要はありません。"
+msgstr "Choose an HDD to see the folders and file names recorded when it was registered. You do not need to connect it."
+
+msgid "HDD一覧"
+msgstr "HDDs"
+
+msgid "HDD名"
+msgstr "HDD name"
+
+msgid "HDD名、ID、担当者"
+msgstr "HDD name, ID or owner"
+
+msgid "IDをコピー"
+msgstr "Copy ID"
+
+msgid "IPv4アドレス（例：192.168.1.20）"
+msgstr "IPv4 address (e.g. 192.168.1.20)"
+
+msgid "PEM形式、合言葉なし。このパソコンの外には送りません"
+msgstr "PEM format, no passphrase. It never leaves this computer"
+
+msgid "PEM形式。中間証明書がある場合は、同じファイルに続けて入れる"
+msgstr "PEM format. If there is an intermediate certificate, append it to the same file"
+
+msgid "URLをコピー"
+msgstr "Copy URL"
+
+msgid "USBメモリなど、このパソコンとは別の媒体に作ったフォルダ。研究データの入ったHDDは使わないでください。少なくとも1つは、取り外して別の場所に置きます。"
+msgstr "A folder on media separate from this computer, such as a USB drive. Do not use an HDD that holds research data. Keep at least one copy unplugged and somewhere else."
+
+msgid "Windows 11のMicrosoft Edgeで使えます。全体で約255文字を超える長い場所のフォルダは読めません。読み取るだけで、HDDには何も書き込みません。"
+msgstr "Works in Microsoft Edge on Windows 11. Folders whose full path is longer than about 255 characters cannot be read. This only reads; nothing is written to the HDD."
+
+msgid "{0}件"
+msgstr "{0} files"
+
+msgid "{0}件、一致率{1}"
+msgstr "{0} files, {1} match"
+
+msgid "{0}件、一致率{1}、理由：{2}"
+msgstr "{0} files, {1} match, reason: {2}"
+
+msgid "{0}件、理由：{1}"
+msgstr "{0} files, reason: {1}"
+
+msgid "{0}／担当 {1}"
+msgstr "{0} / owner: {1}"
+
+msgid "← 検索結果に戻る"
+msgstr "← Back to results"
+
+msgid "、"
+msgstr ","
+
+msgid "「バックアップ用」は、ほかのHDDの複製だけが入っている場合に選ぶ。通常の検索結果から外れます"
+msgstr "Choose “Backup” only if the HDD holds nothing but copies of other HDDs. It will be left out of normal search results"
+
+msgid "あなたのパスワード"
+msgstr "Your password"
+
+msgid "あなたのパスワードが違います。"
+msgstr "Your password is incorrect."
+
+msgid "いま、別の保存が動いています。"
+msgstr "Another backup is running."
+
+msgid "いま、別の復元が動いています。"
+msgstr "Another restore is running."
+
+msgid "このHDDの場所と貸出を見る"
+msgstr "Location and loans for this HDD"
+
+msgid "このHDDの履歴"
+msgstr "History of this HDD"
+
+msgid "このHDDの登録内容に責任を持つ人。ほかの人のHDDを預かって登録するときは、持ち主を選ぶ"
+msgstr "The person responsible for this HDD's record. If you are registering someone else's HDD, choose its owner"
+
+msgid "このHDDを変更する権限がありません。"
+msgstr "You do not have permission to change this HDD."
+
+msgid "このまま登録できます。前回の一覧がある場合、読めなかった場所の項目は、前回の情報のまま残します。ブラウザで直接読み取って「パスが長すぎる」と出た場所は、スキャナーなら読み取れます。"
+msgstr "You can register the listing as it is. If there is an earlier listing, items in unreadable places keep their earlier details. Places reported as “path too long” when reading in the browser can be read with the scanner."
+
+msgid "このアプリの保存ファイルではありません。"
+msgstr "This is not a backup file made by this app."
+
+msgid "このカタログに切り替える"
+msgstr "Switch to this catalog"
+
+msgid "このパソコンでは、まだ信頼されていない証明書です。使う人のパソコンで信頼の設定をしないと、ブラウザに警告が出ます。警告を無視して使わないでください。"
+msgstr "This computer does not trust this certificate yet. Unless each user's computer is set up to trust it, browsers will show a warning. Do not ignore the warning."
+
+msgid "このパソコンで管理する人を登録します。次からは、このログイン名とパスワードで入ります。"
+msgstr "Register the person who manages this computer. Use this login name and password from now on."
+
+msgid "このパソコンと同じドライブ"
+msgstr "Same drive as this computer"
+
+msgid "このパソコンに、復元用のファイルを書けませんでした。"
+msgstr "Could not write the restored data to this computer."
+
+msgid "このパソコンのアドレス"
+msgstr "Address of this computer"
+
+msgid "このパソコンの空き容量が足りません。"
+msgstr "This computer does not have enough free space."
+
+msgid "このブラウザでは、直接読み取れません。"
+msgstr "This browser cannot read folders directly."
+
+msgid "この一覧は、前回の登録より古いものです。HDDをもう一度読み取ってください。"
+msgstr "This listing is older than the registered one. Read the HDD again."
+
+msgid "この操作の権限がありません。HDDの変更は担当者、利用者の管理は運用担当者が行います。"
+msgstr "You do not have permission for this. Owners change their HDDs; administrators manage users."
+
+msgid "この操作はできません"
+msgstr "You cannot do this"
+
+msgid "この操作は履歴に残ります。件数が多いと、終わるまで数分かかることがあります。"
+msgstr "This action is recorded in the history. Large catalogs can take a few minutes."
+
+msgid "この版のアプリでは読めない保存ファイルです。新しい版のアプリを使ってください。"
+msgstr "This version of the app cannot read this backup file. Use a newer version."
+
+msgid "この画面を閉じると、もう表示できません。本人に直接伝えてください。最初のログインで変更を求めます。"
+msgstr "You cannot see this again after leaving the page. Tell the person directly. They will be asked to change it at first login."
+
+msgid "この画面を閉じると、もう表示できません。紙に印刷するか書き写し、保存先の媒体とは別の、鍵のかかる場所に置いてください。この鍵がないと、別のパソコンで復元できません。"
+msgstr "You cannot see this again after leaving the page. Print it or write it down, and keep it in a locked place away from the backup media. Without this key you cannot restore on another computer."
+
+msgid "この窓を閉じて、アプリを開き直してください。"
+msgstr "Close this window and open the app again."
+
+msgid "この読み取りは、一覧を受け付ける状態ではありません。もう一度読み取ってください。"
+msgstr "This reading can no longer accept a listing. Read the HDD again."
+
+msgid "この読み取りは確定できません。もう一度読み取ってください。"
+msgstr "This reading cannot be applied. Read the HDD again."
+
+msgid "この読み取りは終わっています。もう一度読み取ってください。"
+msgstr "This reading has ended. Read the HDD again."
+
+msgid "さらに表示"
+msgstr "Show more"
+
+msgid "すべて"
+msgstr "All"
+
+msgid "そのHDDを開く"
+msgstr "open that HDD"
+
+msgid "そのアドレスと番号では始められません。アドレスがこのパソコンのものか、番号がほかで使われていないか確かめてください。"
+msgstr "Cannot start with that address and port. Check that the address belongs to this computer and that no other program uses the port."
+
+msgid "その他"
+msgstr "Other"
+
+msgid "なし"
+msgstr "None"
+
+msgid "はい"
+msgstr "Yes"
+
+msgid "ふつうは 8443 のまま"
+msgstr "Normally leave it at 8443"
+
+msgid "ほかのHDDの複製だけが入っている場合に付ける。原本と複製が混ざる場合は付けない。"
+msgstr "Select this only if the HDD holds nothing but copies of other HDDs. Do not select it if originals and copies are mixed."
+
+msgid "ほかのパソコンで使っていたカタログがある場合は、<a href=\"/restore\">保存ファイルから復元</a>してください。"
+msgstr "If you used a catalog on another computer, <a href=\"/restore\">restore it from a backup file</a>."
+
+msgid "ほかの人が、自分のパソコンのブラウザから検索できるようにします。HDDの読み取りと登録は、共有してもこのアプリだけで行います。"
+msgstr "Let other people search from the browser on their own computers. Reading and registering HDDs still happens only in this app."
+
+msgid "ほかの人に見える名前"
+msgstr "The name other people see"
+
+msgid "ほかの人の読み取りが動いています。終わるまで待ってください。"
+msgstr "Someone else's reading is in progress. Wait until it finishes."
+
+msgid "ほかの人への貸出が、先に記録されました。"
+msgstr "A loan to someone else was recorded first."
+
+msgid "まだありません"
+msgstr "Not yet"
+
+msgid "まだ切り替わりません。次の画面で、件数を見てから決めます。"
+msgstr "Nothing is switched yet. You decide on the next page, after checking the counts."
+
+msgid "まだ決まっていません"
+msgstr "Not set"
+
+msgid "まだ登録されていません。"
+msgstr "Nothing is registered yet."
+
+msgid "やめる"
+msgstr "Cancel"
+
+msgid "アドレスは、1つに決めてください。0.0.0.0（すべて）は使えません。"
+msgstr "Choose one address. 0.0.0.0 (all addresses) cannot be used."
+
+msgid "アドレスは、このパソコンのIPv4アドレスを入力してください（例：192.168.1.20）。"
+msgstr "Enter the IPv4 address of this computer (e.g. 192.168.1.20)."
+
+msgid "アプリか共有が動いている間に、1日1回、自動でも保存します。直近7日分と、月ごとの12か月分を残します。"
+msgstr "While the app or sharing is running, a backup is also made automatically once a day. The last 7 days and one per month for 12 months are kept."
+
+msgid "アプリのデータの中や、ドライブの一番上は選べません。別の媒体に、保存用のフォルダを作ってください。"
+msgstr "You cannot choose the app's data folder or the top level of a drive. Create a backup folder on separate media."
+
+msgid "カタログ"
+msgstr "Catalog"
+
+msgid "カタログのバックアップが、{days}日間成功していません。"
+msgstr "The catalog has not been backed up successfully for {days} days."
+
+msgid "カタログのバックアップが、まだ一度も成功していません。"
+msgstr "The catalog has never been backed up successfully."
+
+msgid "カタログの保存"
+msgstr "Catalog backup"
+
+msgid "カタログを保存"
+msgstr "Backed up the catalog"
+
+msgid "カタログを復元"
+msgstr "Restored the catalog"
+
+msgid "コピー"
+msgstr "Copy"
+
+msgid "サイズ（バイト）"
+msgstr "Size (bytes)"
+
+msgid "スキャナーで作った一覧ファイル"
+msgstr "Listing file made by the scanner"
+
+msgid "スキャナーを使わず、ブラウザで直接読み取る"
+msgstr "Read directly in the browser without the scanner"
+
+msgid "デスクトップアプリの窓から使ってください。"
+msgstr "Use the desktop app window."
+
+msgid "バックアップ"
+msgstr "Backup"
+
+msgid "バックアップ用"
+msgstr "Backup"
+
+msgid "バックアップ用HDD"
+msgstr "Backup HDD"
+
+msgid "バックアップ用HDDの中も表示"
+msgstr "Include backup HDDs"
+
+msgid "パスワード"
+msgstr "Password"
+
+msgid "パスワードの変更"
+msgstr "Change password"
+
+msgid "パスワードを変える"
+msgstr "Change password"
+
+msgid "パスワードを変更"
+msgstr "Changed password"
+
+msgid "パスワード（もう一度）"
+msgstr "Password (again)"
+
+msgid "パソコンが壊れたときのために、台帳とファイルの一覧を暗号化して、別の媒体に毎日残します。HDDの中身（研究データ）のバックアップではありません。"
+msgstr "Saves an encrypted copy of the HDD records and file listings to separate media every day, in case this computer fails. It does not back up the contents of the HDDs (your research data)."
+
+msgid "ファイル"
+msgstr "File"
+
+msgid "ファイルの情報"
+msgstr "Details"
+
+msgid "ファイルを探す"
+msgstr "Find files"
+
+msgid "ファイル名、フォルダ名、HDD ID"
+msgstr "File name, folder name or HDD ID"
+
+msgid "ファイル数"
+msgstr "Files"
+
+msgid "フォルダ"
+msgstr "Folder"
+
+msgid "フォルダで見る"
+msgstr "Browse folders"
+
+msgid "フォルダの一覧を登録"
+msgstr "Register a folder listing"
+
+msgid "フォルダの中"
+msgstr "Folder contents"
+
+msgid "フォルダの指定が正しくありません。"
+msgstr "The folder is not valid."
+
+msgid "フォルダを移動した"
+msgstr "Moved the folder"
+
+msgid "フォルダを選ぶ"
+msgstr "Choose a folder"
+
+msgid "フォルダを選ぶ窓が、もう開いています。ほかの窓の後ろに隠れていないか確かめてください。"
+msgstr "The folder window is already open. Check whether it is hidden behind another window."
+
+msgid "メニュー"
+msgstr "Menu"
+
+msgid "メンバー"
+msgstr "Member"
+
+msgid "ラボのデータ管理"
+msgstr "Lab Data Catalog"
+
+msgid "ログアウト"
+msgstr "Log out"
+
+msgid "ログイン"
+msgstr "Log in"
+
+msgid "ログインが必要です。"
+msgstr "Please log in."
+
+msgid "ログイン名"
+msgstr "Login name"
+
+msgid "ログイン名かパスワードが違います。"
+msgstr "The login name or password is incorrect."
+
+msgid "ログイン名やパスワードが分からないときは、研究室の運用担当者に仮パスワードの発行を頼んでください。"
+msgstr "If you do not know your login name or password, ask your lab's administrator for a temporary password."
+
+msgid "ログイン名："
+msgstr "Login name:"
+
+msgid "・"
+msgstr ","
+
+msgid "一般形式で書き出す"
+msgstr "Export"
+
+msgid "一覧に、受け付けられない項目があります。"
+msgstr "The listing contains an item that cannot be accepted."
+
+msgid "一覧に、同じ場所が重複しています。"
+msgstr "The listing contains the same place more than once."
+
+msgid "一覧に、同じ場所が重複しています。もう一度読み取ってください。"
+msgstr "The listing contains the same place more than once. Read the HDD again."
+
+msgid "一覧の一部が届いていません。もう一度送ってください。"
+msgstr "Part of the listing did not arrive. Send it again."
+
+msgid "一覧の形式が正しくありません。"
+msgstr "The listing format is not valid."
+
+msgid "一覧の登録"
+msgstr "Register listing"
+
+msgid "一覧を登録"
+msgstr "Registered a listing"
+
+msgid "一覧を登録したHDDは、まだありません。"
+msgstr "No HDD has a registered listing yet."
+
+msgid "一覧を送る"
+msgstr "Send listing"
+
+msgid "一覧ファイルを読み込む"
+msgstr "Load listing file"
+
+msgid "下の一覧を、HDDの現物（外装のID、置き場所）と見比べます。"
+msgstr "Compare the list below with the actual HDDs (label ID and location)."
+
+msgid "中止"
+msgstr "Stop"
+
+msgid "中身を入れ替えた"
+msgstr "Replaced the contents"
+
+msgid "今ある場所"
+msgstr "Current location"
+
+msgid "今いるフォルダ"
+msgstr "Current folder"
+
+msgid "今すぐ保存する"
+msgstr "Back up now"
+
+msgid "今のパスワードと違うものにしてください。"
+msgstr "Choose a password different from the current one."
+
+msgid "今の状態が「{status}」のため、この操作はできません。"
+msgstr "This cannot be done while the status is “{status}”."
+
+msgid "今の状態が「{status}」のため、報告できません。"
+msgstr "This cannot be reported while the status is “{status}”."
+
+msgid "今の状態が「{status}」のため、貸出を記録できません。"
+msgstr "A loan cannot be recorded while the status is “{status}”."
+
+msgid "今回"
+msgstr "This time"
+
+msgid "仮パスワードを使っています。新しいパスワードを決めてください。"
+msgstr "You are using a temporary password. Choose a new one."
+
+msgid "仮パスワードを発行"
+msgstr "Issue temporary password"
+
+msgid "件数"
+msgstr "Files"
+
+msgid "件数の形式が正しくありません。"
+msgstr "The count format is not valid."
+
+msgid "保存"
+msgstr "Backup"
+
+msgid "保存した内容"
+msgstr "Backup contents"
+
+msgid "保存した日時"
+msgstr "Backup date"
+
+msgid "保存する"
+msgstr "Save"
+
+msgid "保存ファイルから復元"
+msgstr "Restore from a backup file"
+
+msgid "保存ファイルが壊れているか、途中で切れています。"
+msgstr "The backup file is damaged or incomplete."
+
+msgid "保存ファイルが途中で切れています。"
+msgstr "The backup file is incomplete."
+
+msgid "保存ファイルの中で、IDのつながりが壊れています。"
+msgstr "The links between IDs in the backup file are broken."
+
+msgid "保存ファイルの中で、ファイルの件数が合いません。"
+msgstr "The number of files in the backup file does not match."
+
+msgid "保存ファイルの中で、件数が合いません。"
+msgstr "The counts in the backup file do not match."
+
+msgid "保存ファイルの中に、想定しないものがあります。"
+msgstr "The backup file contains something unexpected."
+
+msgid "保存ファイルの中身が、目録と合いません。"
+msgstr "The contents of the backup file do not match its index."
+
+msgid "保存ファイルの中身に、正しくない値があります。"
+msgstr "The backup file contains an invalid value."
+
+msgid "保存ファイルの形式が正しくありません。"
+msgstr "The backup file format is not valid."
+
+msgid "保存ファイルの目録のあとに、余分なものがあります。"
+msgstr "The backup file has extra data after its index."
+
+msgid "保存ファイルの項目が、この版と合いません。"
+msgstr "The fields in the backup file do not match this version."
+
+msgid "保存ファイルを選んでください。"
+msgstr "Choose a backup file."
+
+msgid "保存ファイル（.labcat）"
+msgstr "Backup file (.labcat)"
+
+msgid "保存ファイル（.labcat）と復旧鍵から、カタログを戻します。今のカタログは上書きせず、確かめてから切り替えます。"
+msgstr "Restores a catalog from a backup file (.labcat) and the recovery key. The current catalog is not overwritten; you check the result before switching."
+
+msgid "保存先"
+msgstr "Backup location"
+
+msgid "保存先がまだ決まっていません。"
+msgstr "The backup location is not set."
+
+msgid "保存先が見つかりません。媒体がつながっているか確かめてください。"
+msgstr "The backup location was not found. Check that the media is connected."
+
+msgid "保存先と鍵の設定、保存の実行、復元は、管理用のパソコンのアプリで行います。"
+msgstr "The backup location, keys, backups and restores are managed in the app on the management computer."
+
+msgid "保存先に書き込めませんでした。媒体がつながっているか確かめてください。"
+msgstr "Could not write to the backup location. Check that the media is connected."
+
+msgid "保存先のフォルダが見つかりません。つないだ媒体の中に作ったフォルダを、C:\\…やE:\\…の形で入力してください。"
+msgstr "The backup folder was not found. Enter a folder you created on the connected media, in the form C:\\… or E:\\…."
+
+msgid "保存先の空き容量が足りません。"
+msgstr "The backup location does not have enough free space."
+
+msgid "保存先を変更"
+msgstr "Changed the backup location"
+
+msgid "保存先を決める"
+msgstr "Set backup location"
+
+msgid "保持者"
+msgstr "Holder"
+
+msgid "保管場所"
+msgstr "Storage place"
+
+msgid "借りる人"
+msgstr "Borrower"
+
+msgid "借りる人を選んでください。"
+msgstr "Choose a borrower."
+
+msgid "停止"
+msgstr "Deactivate"
+
+msgid "停止中"
+msgstr "Inactive"
+
+msgid "先に、HDDをパソコンにつなぎ、スキャナー（scanner.cmd）で一覧ファイルを作っておきます。"
+msgstr "First, connect the HDD to a computer and make a listing file with the scanner (scanner.cmd)."
+
+msgid "先に、仮パスワードを変更してください。"
+msgstr "Change your temporary password first."
+
+msgid "先に、名前とアドレスを保存してください。"
+msgstr "Save the name and address first."
+
+msgid "先に、返却を記録してください。"
+msgstr "Record the return first."
+
+msgid "入っているHDD"
+msgstr "HDD"
+
+msgid "入れ替えの時期"
+msgstr "Time to replace"
+
+msgid "入力した復旧鍵が、作ったものと違います。控えを見直してください。"
+msgstr "The recovery key does not match the one that was made. Check your copy."
+
+msgid "全体"
+msgstr "Whole drive"
+
+msgid "公開設定"
+msgstr "Visibility"
+
+msgid "共有"
+msgstr "Sharing"
+
+msgid "共有していません"
+msgstr "Not sharing"
+
+msgid "共有で使う名前"
+msgstr "Name used for sharing"
+
+msgid "共有の設定を変更"
+msgstr "Changed the sharing settings"
+
+msgid "共有の証明書の期限が切れています。新しい証明書に入れ替えてください。"
+msgstr "The sharing certificate has expired. Replace it with a new one."
+
+msgid "共有の証明書の期限まで、あと{days}日です。新しい証明書を用意してください。"
+msgstr "Days until the sharing certificate expires: {days}. Prepare a new one."
+
+msgid "共有を停止"
+msgstr "Stopped sharing"
+
+msgid "共有を始められませんでした。"
+msgstr "Could not start sharing."
+
+msgid "共有を始められませんでした（{0}）。"
+msgstr "Could not start sharing ({0})."
+
+msgid "共有を始める"
+msgstr "Start sharing"
+
+msgid "共有を止められませんでした。もう一度押すか、パソコンを再起動してください。"
+msgstr "Could not stop sharing. Press the button again or restart the computer."
+
+msgid "共有を止められませんでした。先に、共有を止めてください。"
+msgstr "Could not stop sharing. Stop it first."
+
+msgid "共有を止める"
+msgstr "Stop sharing"
+
+msgid "共有を開始"
+msgstr "Started sharing"
+
+msgid "共有中"
+msgstr "Sharing"
+
+msgid "共有中は変えられません。先に共有を止めてください。"
+msgstr "This cannot be changed while sharing. Stop sharing first."
+
+msgid "再スキャン"
+msgstr "Rescan"
+
+msgid "再開"
+msgstr "Reactivate"
+
+msgid "切り替えました"
+msgstr "Switched"
+
+msgid "切り替えられる復元がありません。"
+msgstr "There is no restored catalog to switch to."
+
+msgid "切り替えると、この保存のあとに行った登録や変更は見えなくなります。今のカタログのファイルは消さずに残します。共有は止まり、全員がログインし直します。パスワードは保存されていないので、決め直しになります。"
+msgstr "After switching, anything registered or changed since this backup will no longer be shown. The current catalog file is kept, not deleted. Sharing stops and everyone must log in again. Passwords are not in the backup, so they must be set again."
+
+msgid "別のHDDまたは別のフォルダの可能性があります。"
+msgstr "This may be a different HDD or folder."
+
+msgid "別のHDDまたは別のフォルダの可能性があります。続けるには、IDの再入力と理由の選択が必要です。"
+msgstr "This may be a different HDD or folder. To continue, enter the ID again and choose a reason."
+
+msgid "別のシステムへ移すため。すべての項目を、元の表記のまま入れます。"
+msgstr "For moving to another system. Includes every field exactly as recorded."
+
+msgid "別のパソコンで復元するときに使う鍵。運用担当者が代わったら、新しく作ります。前の保存ファイルは、前の鍵でしか開けません。"
+msgstr "The key used to restore on another computer. Make a new one when the administrator changes. Earlier backup files open only with the earlier key."
+
+msgid "利用を停止"
+msgstr "Deactivated a user"
+
+msgid "利用を停止した人には貸せません。"
+msgstr "You cannot lend to an inactive user."
+
+msgid "利用を停止した人は、担当者にできません。"
+msgstr "An inactive user cannot be an owner."
+
+msgid "利用を再開"
+msgstr "Reactivated a user"
+
+msgid "利用中"
+msgstr "Active"
+
+msgid "利用可"
+msgstr "Available"
+
+msgid "利用者"
+msgstr "Users"
+
+msgid "利用者がもう登録されています。"
+msgstr "Users are already registered."
+
+msgid "利用者を招待"
+msgstr "Invited a user"
+
+msgid "前に使っていたID"
+msgstr "Previous ID"
+
+msgid "前のID"
+msgstr "Previous IDs"
+
+msgid "前の一覧に戻した"
+msgstr "Went back to the previous listing"
+
+msgid "前の一覧に戻す"
+msgstr "Go back to the previous listing"
+
+msgid "前の一覧の件数が合わないため、戻していません。今の一覧はそのままです。"
+msgstr "The file count of the previous listing does not match, so nothing was changed. The current listing is still in place."
+
+msgid "前回"
+msgstr "Previous"
+
+msgid "前回と今回の一覧の例を見比べて、確認してください。"
+msgstr "Compare the examples from the previous and current listings, then confirm."
+
+msgid "前回の一覧のうち、同じものが半分未満しか見つからないため、更新を止めています。間違いがなければ、IDをもう一度入力し、理由を選んでください。"
+msgstr "Less than half of the previous listing was found, so the update is on hold. If this is correct, enter the ID again and choose a reason."
+
+msgid "前回の一覧（%(file_count)s件）に戻します。今の一覧（%(file_count_)s件）は1つ前として残り、もう一度押すと元に戻ります。HDDの中身は変わりません。"
+msgstr "Goes back to the previous listing (files: %(file_count)s). The current one (files: %(file_count_)s) is kept as the previous listing, so pressing again undoes this. Nothing on the HDD changes."
+
+msgid "前回の件数が少ないため、自動では判断できません。一覧の例を見比べてください。"
+msgstr "The previous listing is too small to judge automatically. Compare the examples."
+
+msgid "前回の情報"
+msgstr "Earlier details"
+
+msgid "区分"
+msgstr "Type"
+
+msgid "区分が正しくありません。"
+msgstr "The type is not valid."
+
+msgid "区分は未確認"
+msgstr "Type not confirmed"
+
+msgid "区分を変更"
+msgstr "Changed the type"
+
+msgid "半角の英字など（例：tanaka）"
+msgstr "Letters such as: tanaka"
+
+msgid "卒業や異動のときに、担当しているHDDを次の人へ渡します。IDと履歴は変わりません。"
+msgstr "When someone graduates or moves, pass their HDDs to the next person. IDs and history do not change."
+
+msgid "取り外したHDDの中から、ファイルを探せます。"
+msgstr "Find files on HDDs that are unplugged and on the shelf."
+
+msgid "古いほうへ"
+msgstr "Older"
+
+msgid "同じHDDの同じフォルダです"
+msgstr "This is the same folder on the same HDD"
+
+msgid "同じ名前の保存ファイルがあります。"
+msgstr "A backup file with the same name already exists."
+
+msgid "同じ名前の登録範囲があります。更新する場合は、その範囲を選んでください。"
+msgstr "A section with the same name already exists. To update it, choose that section."
+
+msgid "名前"
+msgstr "Name"
+
+msgid "名前とアドレスの設定がまだです。"
+msgstr "The name and address are not set."
+
+msgid "名前と保管場所を変更"
+msgstr "Edit name and storage place"
+
+msgid "名前は、英数字とハイフンとピリオドで入力してください（例：labdata.example.ac.jp）。"
+msgstr "Enter a name using letters, digits, hyphens and periods (e.g. labdata.example.ac.jp)."
+
+msgid "場所"
+msgstr "Location"
+
+msgid "場所が変わったか、表示する権限がありません。"
+msgstr "It may have moved, or you may not have permission to see it."
+
+msgid "変更する"
+msgstr "Change"
+
+msgid "変更前 → 変更後"
+msgstr "Before → After"
+
+msgid "外装のIDの末尾4文字"
+msgstr "Last 4 characters of the ID on the label"
+
+msgid "外装のIDの末尾4文字が、選んだHDDのIDと合いません。HDDを取り違えていないか確かめてください。"
+msgstr "The last 4 characters do not match the ID of the HDD you chose. Check that you have the right HDD."
+
+msgid "大きさ"
+msgstr "Size"
+
+msgid "大幅に整理した"
+msgstr "Major clean-up"
+
+msgid "失敗"
+msgstr "Failed"
+
+msgid "失敗が続いたため、15分間止めています。時間をおいて、もう一度試してください。"
+msgstr "Locked for 15 minutes after repeated failures. Try again later."
+
+msgid "始めるには、次のことが必要です。"
+msgstr "Before you can start:"
+
+msgid "完了"
+msgstr "Done"
+
+msgid "対象"
+msgstr "Target"
+
+msgid "少し待って、もう一度試してください。"
+msgstr "Wait a moment and try again."
+
+msgid "履歴"
+msgstr "History"
+
+msgid "左のHDDを選んでください。"
+msgstr "Choose an HDD on the left."
+
+msgid "引き継ぎ"
+msgstr "Handover"
+
+msgid "引き継ぎがまだ"
+msgstr "Handover pending"
+
+msgid "当てはまるHDDはありません。"
+msgstr "No matching HDDs."
+
+msgid "役割"
+msgstr "Role"
+
+msgid "復元"
+msgstr "Restore"
+
+msgid "復元 - ラボのデータ管理システム"
+msgstr "Restore - Lab Data Catalog"
+
+msgid "復元したカタログに切り替えました。この窓を閉じて、アプリを開き直してください。"
+msgstr "Switched to the restored catalog. Close this window and open the app again."
+
+msgid "復元したカタログを使います。パスワードは保存されていないため、運用担当者を1人選び、新しく決めてください。"
+msgstr "Using the restored catalog. Passwords are not in the backup, so choose one administrator and set a new password."
+
+msgid "復元後にパスワードを決めた"
+msgstr "Set a password after restoring"
+
+msgid "復旧鍵"
+msgstr "Recovery key"
+
+msgid "復旧鍵がまだありません。"
+msgstr "There is no recovery key yet."
+
+msgid "復旧鍵が違うか、保存ファイルが壊れています。"
+msgstr "The recovery key is wrong or the backup file is damaged."
+
+msgid "復旧鍵を作る"
+msgstr "Make a recovery key"
+
+msgid "復旧鍵を発行"
+msgstr "Made a recovery key"
+
+msgid "思わぬエラーで止まりました（{0}）。一覧は送っていません。"
+msgstr "Stopped by an unexpected error ({0}). The listing was not sent."
+
+msgid "戻せる一覧がありません。"
+msgstr "There is no listing to go back to."
+
+msgid "戻る"
+msgstr "Back"
+
+msgid "所在不明"
+msgstr "Missing"
+
+msgid "所在不明です。見かけた人は、担当者に知らせてください。"
+msgstr "This HDD is missing. If you see it, tell its owner."
+
+msgid "所在不明の報告"
+msgstr "Reported missing"
+
+msgid "手元にある"
+msgstr "Holds it"
+
+msgid "担当"
+msgstr "Owner"
+
+msgid "担当 %(owned)s台、手元 %(held)s台"
+msgstr "Owns %(owned)s, holds %(held)s"
+
+msgid "担当か、手元にあるHDDはありません。停止してかまいません。"
+msgstr "This person neither owns nor holds any HDD. You can deactivate them."
+
+msgid "担当・手元のHDD"
+msgstr "HDDs owned and held"
+
+msgid "担当者"
+msgstr "Owner"
+
+msgid "担当者と場所"
+msgstr "Owner and location"
+
+msgid "担当者を変えるHDDを選んでください。"
+msgstr "Choose the HDDs to hand over."
+
+msgid "担当者を変更"
+msgstr "Changed the owner"
+
+msgid "招待する"
+msgstr "Invite"
+
+msgid "持っている人"
+msgstr "Held by"
+
+msgid "接続を許可する範囲"
+msgstr "Addresses allowed to connect"
+
+msgid "控えが正しいことを確かめる"
+msgstr "Confirm that my copy is correct"
+
+msgid "控えを確認ずみ"
+msgstr "Copy confirmed"
+
+msgid "控えを見ながら、復旧鍵を入力"
+msgstr "Enter the recovery key from your copy"
+
+msgid "操作"
+msgstr "Action"
+
+msgid "操作の履歴"
+msgstr "Activity history"
+
+msgid "操作（あなたのパスワードが必要）"
+msgstr "Action (needs your password)"
+
+msgid "故障"
+msgstr "Broken"
+
+msgid "故障しています。中のファイルは読み取れない可能性があります。"
+msgstr "This HDD is broken. Its files may not be readable."
+
+msgid "故障として記録"
+msgstr "Mark as broken"
+
+msgid "故障の記録"
+msgstr "Marked as broken"
+
+msgid "故障を取り消し"
+msgstr "Cleared the broken mark"
+
+msgid "故障を取り消す"
+msgstr "Clear the broken mark"
+
+msgid "故障・退役の記録"
+msgstr "Broken or retired"
+
+msgid "新しいほうへ"
+msgstr "Newer"
+
+msgid "新しい担当者"
+msgstr "New owner"
+
+msgid "新しい担当者が検索と再スキャンをできることを確かめてから、<a href=\"/users\">利用者</a>の画面で%(name)sさんを停止します。"
+msgstr "After confirming that the new owner can search and rescan, deactivate %(name)s on the <a href=\"/users\">Users</a> page."
+
+msgid "新しい担当者を選んでください。"
+msgstr "Choose a new owner."
+
+msgid "新しい範囲を登録"
+msgstr "Register a new section"
+
+msgid "日時"
+msgstr "Date"
+
+msgid "旧ID"
+msgstr "Previous ID"
+
+msgid "旧IDがあれば入れる。検索に使えます（例：HDD-007）。複数はカンマで区切る。"
+msgstr "Enter old IDs if any; they can be searched (e.g. HDD-007). Separate several with commas."
+
+msgid "旧IDは、50文字までのものを10個までにしてください。"
+msgstr "Enter up to 10 previous IDs of up to 50 characters each."
+
+msgid "暗号化されないことを確かめて、印を付けてください。"
+msgstr "Confirm that the file is not encrypted and tick the box."
+
+msgid "暗号化されないことを確かめました"
+msgstr "I understand that the file is not encrypted"
+
+msgid "暗号化の途中で失敗しました。"
+msgstr "Encryption failed partway."
+
+msgid "更新する"
+msgstr "Update"
+
+msgid "更新せずに中止"
+msgstr "Cancel without updating"
+
+msgid "更新日時"
+msgstr "Modified"
+
+msgid "書き出し"
+msgstr "Export"
+
+msgid "書き出したファイルは暗号化されません。受け取った人は誰でも、利用者の名前とすべてのファイル名を読めます。クラウドの同期フォルダには置かず、使い終わったら消してください。"
+msgstr "The exported file is not encrypted. Anyone who receives it can read user names and every file name. Do not put it in a cloud-synced folder, and delete it when you are finished."
+
+msgid "書き出し（CSV）"
+msgstr "Exported (CSV)"
+
+msgid "書き出し（JSON Lines）"
+msgstr "Exported (JSON Lines)"
+
+msgid "書き出す"
+msgstr "Export"
+
+msgid "書き出す形式を選んでください。"
+msgstr "Choose an export format."
+
+msgid "最初の設定"
+msgstr "First-time setup"
+
+msgid "最初の運用担当者を登録"
+msgstr "Registered the first administrator"
+
+msgid "最後に成功"
+msgstr "Last success"
+
+msgid "最後の失敗"
+msgstr "Last failure"
+
+msgid "最後の運用担当者は停止できません。先に、別の運用担当者を招待してください。"
+msgstr "The last administrator cannot be deactivated. Invite another administrator first."
+
+msgid "最終確認"
+msgstr "Last checked"
+
+msgid "期限：%(not_after)s（あと%(days)s日）"
+msgstr "Expires: %(not_after)s (days left: %(days)s)"
+
+msgid "未定"
+msgstr "Not set"
+
+msgid "未確認"
+msgstr "Not confirmed"
+
+msgid "未確認のまま"
+msgstr "Leave as not confirmed"
+
+msgid "未記入"
+msgstr "Not entered"
+
+msgid "本文へ移動"
+msgstr "Skip to content"
+
+msgid "条件を消す"
+msgstr "Clear"
+
+msgid "検索"
+msgstr "Search"
+
+msgid "検索に戻る"
+msgstr "Back to search"
+
+msgid "検索の条件が正しくありません。"
+msgstr "The search conditions are not valid."
+
+msgid "検索の欄へ　"
+msgstr "Go to the search box"
+
+msgid "検索語"
+msgstr "Search words"
+
+msgid "権限がありません"
+msgstr "Not allowed"
+
+msgid "次の50件"
+msgstr "Next 50"
+
+msgid "次のURLを、使う人に伝えてください。"
+msgstr "Give this URL to the people who will use it."
+
+msgid "正しく読めました。保存した日時と件数が、思っているものと合うか確かめてください。"
+msgstr "The file was read correctly. Check that the backup date and counts are what you expect."
+
+msgid "決まっていなければ空欄"
+msgstr "Leave blank if not decided"
+
+msgid "状態"
+msgstr "Status"
+
+msgid "理由"
+msgstr "Reason"
+
+msgid "番号（ポート）"
+msgstr "Port"
+
+msgid "番号（ポート）は、1024から65535までで入力してください。"
+msgstr "Enter a port from 1024 to 65535."
+
+msgid "登録されたHDDはまだありません。"
+msgstr "No HDDs are registered yet."
+
+msgid "登録して始める"
+msgstr "Register and start"
+
+msgid "登録すると、HDDの外装に貼るIDを発行します。"
+msgstr "After registering, you get an ID to put on the HDD label."
+
+msgid "登録すると、次の項目がメンバー全員に表示されます。全員に見せてよいフォルダだけを登録してください。"
+msgstr "After registering, every member can see the following. Register only folders that everyone may see."
+
+msgid "登録準備中"
+msgstr "Preparing"
+
+msgid "登録準備中です。このIDをHDDの外装に貼ってから、フォルダの一覧を登録してください。登録が終わるまで、ほかのメンバーには表示されません。"
+msgstr "Not registered yet. Put this ID on the HDD's label, then register a folder listing. Other members cannot see it until that is done."
+
+msgid "登録範囲"
+msgstr "Registered sections"
+
+msgid "登録範囲が見つかりません。"
+msgstr "The section was not found."
+
+msgid "相対パス"
+msgstr "Relative path"
+
+msgid "相対パスの例"
+msgstr "Example paths"
+
+msgid "研究室か学内のアドレスの範囲。複数はカンマで区切る（例：192.168.1.0/24）"
+msgstr "Address range of the lab or campus. Separate several with commas (e.g. 192.168.1.0/24)"
+
+msgid "研究室に残るものは、新しい担当者を選んで変更します。持ち出すものは、HDDの画面で「退役」にします。"
+msgstr "For HDDs that stay in the lab, choose a new owner. For those that leave, mark them as retired on the HDD page."
+
+msgid "確認が必要・貸出中"
+msgstr "Needs attention or on loan"
+
+msgid "秘密鍵"
+msgstr "Private key"
+
+msgid "空白で区切ると、すべての語を含むものを探します。大文字と小文字、全角と半角は区別しません。"
+msgstr "Words separated by spaces must all match. Upper and lower case are treated the same."
+
+msgid "範囲名"
+msgstr "Section name"
+
+msgid "範囲名を100文字までで入力してください。"
+msgstr "Enter a section name of up to 100 characters."
+
+msgid "結果を移動　"
+msgstr "Move through results"
+
+msgid "自分が借りる"
+msgstr "Borrow it myself"
+
+msgid "自分の担当・手元"
+msgstr "Mine"
+
+msgid "行った人"
+msgstr "By"
+
+msgid "表示名"
+msgstr "Display name"
+
+msgid "表計算ソフトで見るため。HDDの台帳（hdds.csv）とファイルの一覧（files.csv）。数式に見える名前は、先頭に「'」を付けて文字として扱います。Excelで開けるのは約104万行までです。"
+msgstr "For spreadsheets. Contains the HDD records (hdds.csv) and the file listing (files.csv). Names that look like formulas get a leading ' so they are treated as text. Excel can open up to about 1.04 million rows."
+
+msgid "要求の形式が正しくありません。"
+msgstr "The request format is not valid."
+
+msgid "見つかった"
+msgstr "Found"
+
+msgid "見つかりません"
+msgstr "Not found"
+
+msgid "見つかりません。"
+msgstr "Not found."
+
+msgid "見分けやすい名前（例：撮像データ 2026）。ほかのHDDと同じでもかまいません。"
+msgstr "A name that is easy to recognize (e.g. Imaging data 2026). It may be the same as another HDD's."
+
+msgid "見当たらない"
+msgstr "Report missing"
+
+msgid "記録はありません。"
+msgstr "No records."
+
+msgid "許可する範囲が広すぎます。研究室か学内の範囲だけにしてください。"
+msgstr "The allowed range is too wide. Limit it to the lab or campus."
+
+msgid "許可する範囲が正しくありません（例：192.168.1.0/24）。"
+msgstr "The allowed range is not valid (e.g. 192.168.1.0/24)."
+
+msgid "許可する範囲を入力してください（例：192.168.1.0/24）。"
+msgstr "Enter the allowed range (e.g. 192.168.1.0/24)."
+
+msgid "証明書"
+msgstr "Certificate"
+
+msgid "証明書と秘密鍵が、まだありません。"
+msgstr "There is no certificate and private key yet."
+
+msgid "証明書と秘密鍵のファイルを、両方選んでください。"
+msgstr "Choose both the certificate and the private key files."
+
+msgid "証明書と秘密鍵の組が正しくないか、秘密鍵に合言葉が付いています。PEM形式（文字のファイル）で、合言葉のないものを選んでください。"
+msgstr "The certificate and private key do not match, or the key has a passphrase. Choose PEM (text) files without a passphrase."
+
+msgid "証明書に書かれた名前と同じもの（例：labdata.example.ac.jp）"
+msgstr "The same name as on the certificate (e.g. labdata.example.ac.jp)"
+
+msgid "証明書の名前が、共有で使う名前（{0}）と合いません。"
+msgstr "The name on the certificate does not match the name used for sharing ({0})."
+
+msgid "証明書の名前が、共有で使う名前（{host}）と合いません。"
+msgstr "The name on the certificate does not match the name used for sharing ({host})."
+
+msgid "証明書の期限が切れています。"
+msgstr "The certificate has expired."
+
+msgid "証明書は、まだ有効期間の前です。パソコンの時計を確かめてください。"
+msgstr "The certificate is not valid yet. Check the computer's clock."
+
+msgid "証明書を入れる"
+msgstr "Install certificate"
+
+msgid "証明書を入れ替え"
+msgstr "Replaced the certificate"
+
+msgid "証明書を確かめられませんでした。サーバー用の証明書か確かめてください。"
+msgstr "The certificate could not be verified. Check that it is a server certificate."
+
+msgid "読み取るだけで、HDDには何も書き込みません。ファイルの中身は読みません。"
+msgstr "This only reads. Nothing is written to the HDD, and file contents are not read."
+
+msgid "読み取れたため状態を変更"
+msgstr "Status changed because the HDD was readable"
+
+msgid "読み込んで確かめる"
+msgstr "Load and check"
+
+msgid "読めなかった場所"
+msgstr "Unreadable places"
+
+msgid "読めなかった場所が多すぎるか、形式が正しくありません。"
+msgstr "There are too many unreadable places, or their format is not valid."
+
+msgid "読めなかった場所の形式が正しくありません。"
+msgstr "The format of the unreadable places is not valid."
+
+msgid "読めなかった場所を確認しました"
+msgstr "I have checked the unreadable places"
+
+msgid "誰が、いつ、何を変えたかの記録です。ファイル名と検索した言葉は記録していません。"
+msgstr "Who changed what, and when. File names and search words are not recorded."
+
+msgid "貸した日"
+msgstr "Lent on"
+
+msgid "貸出"
+msgstr "Lent"
+
+msgid "貸出を記録"
+msgstr "Record loan"
+
+msgid "貸出中"
+msgstr "On loan"
+
+msgid "貸出中ではありません。"
+msgstr "This HDD is not on loan."
+
+msgid "貸出中：{0}"
+msgstr "On loan: {0}"
+
+msgid "貸出中：{0}、返却予定 {1}"
+msgstr "On loan: {0}, due {1}"
+
+msgid "返却"
+msgstr "Returned"
+
+msgid "返却を記録"
+msgstr "Record return"
+
+msgid "返却予定"
+msgstr "Due"
+
+msgid "返却予定 %(due_on)s"
+msgstr "Due %(due_on)s"
+
+msgid "返却予定日"
+msgstr "Due date"
+
+msgid "返却予定日が正しくありません。"
+msgstr "The due date is not valid."
+
+msgid "返却予定日は、今日か、それより後にしてください。"
+msgstr "The due date must be today or later."
+
+msgid "返却予定日を過ぎています"
+msgstr "Overdue"
+
+msgid "退役"
+msgstr "Retired"
+
+msgid "退役したHDDです。登録するには、先に「退役を取り消す」を行ってください。"
+msgstr "This HDD is retired. To register a listing, undo the retirement first."
+
+msgid "退役したHDDです。通常の検索には出ません。"
+msgstr "This HDD is retired. It does not appear in normal searches."
+
+msgid "退役にする"
+msgstr "Retire"
+
+msgid "退役は、持ち出しや廃棄で研究室からなくなるとき。通常の検索から外れます。あとで取り消せます。"
+msgstr "Retire an HDD when it leaves the lab or is discarded. It is left out of normal searches. You can undo this later."
+
+msgid "退役を取り消し"
+msgstr "Undid the retirement"
+
+msgid "退役を取り消す"
+msgstr "Undo retirement"
+
+msgid "送らずに中止"
+msgstr "Cancel without sending"
+
+msgid "送り直された一覧の内容が、前と違います。もう一度読み取ってください。"
+msgstr "The listing sent again differs from before. Read the HDD again."
+
+msgid "途中で失敗しました（{0}）。"
+msgstr "Failed partway ({0})."
+
+msgid "途中で失敗しました（{kind}）。"
+msgstr "Failed partway ({kind})."
+
+msgid "通常"
+msgstr "Normal"
+
+msgid "運用担当者"
+msgstr "Administrator"
+
+msgid "運用担当者を選んでください。"
+msgstr "Choose an administrator."
+
+msgid "過ぎています"
+msgstr "Overdue"
+
+msgid "選ぶ"
+msgstr "Select"
+
+msgid "選んだHDDの担当者を変える"
+msgstr "Change the owner of the selected HDDs"
+
+msgid "選んだフォルダを読めません。HDDの接続を確かめて、もう一度読み取ってください。一覧は保存していません。"
+msgstr "The chosen folder cannot be read. Check the HDD connection and read it again. The listing was not saved."
+
+msgid "選んだフォルダ自体を読めませんでした。前回の一覧はそのまま残っています。"
+msgstr "The chosen folder itself could not be read. The previous listing is still in place."
+
+msgid "選んでください"
+msgstr "Choose"
+
+msgid "開き直すと、最初に運用担当者を1人選び、パスワードを決めます。そのあと、在籍している人の仮パスワードを「利用者」の画面で発行し、確かめ終わってから共有を始めてください。"
+msgstr "When you open it again, choose one administrator and set a password. Then issue temporary passwords for current members on the Users page, check everything, and only then start sharing."
+
+msgid "関係"
+msgstr "Relation"
+
+msgid "（最初の設定など）"
+msgstr "(first-time setup etc.)"
+
+msgid "／"
+msgstr " / "

@@ -5,11 +5,13 @@ from datetime import date
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.translation import gettext as tr
 
 from . import access
 from .accounts import log
 from .ingest import Refused
 from .models import Hdd, Loan, Scan, User
+from .words import recorded
 
 # 操作: (元の状態, 新しい状態。None は貸出などから決める, 履歴での名前)
 MARKS = {
@@ -38,10 +40,10 @@ def _fresh(user, hdd: Hdd) -> Hdd:
 
 
 def _set(user, hdd: Hdd, action: str, status: str, after: str = "") -> None:
-    before = hdd.get_status_display()
+    before = recorded(hdd.get_status_display)
     hdd.status = status
     hdd.save(update_fields=["status", "holder"])
-    log(user, action, hdd.code, before=before, after=after or hdd.get_status_display())
+    log(user, action, hdd.code, before=before, after=after or recorded(hdd.get_status_display))
 
 
 def lend(user, hdd: Hdd, borrower: User, due_on: date | None) -> Loan:
@@ -52,17 +54,17 @@ def lend(user, hdd: Hdd, borrower: User, due_on: date | None) -> Loan:
             if not (access.can_manage(user, hdd) or borrower.pk == user.pk):
                 raise PermissionDenied
             if hdd.status != Hdd.AVAILABLE:
-                raise Refused(f"今の状態が「{hdd.get_status_display()}」のため、貸出を記録できません。")
+                raise Refused(tr("今の状態が「{status}」のため、貸出を記録できません。").format(status=hdd.get_status_display()))
             if not borrower.is_active:
-                raise Refused("利用を停止した人には貸せません。")
+                raise Refused(tr("利用を停止した人には貸せません。"))
             if due_on and due_on < timezone.localdate():
-                raise Refused("返却予定日は、今日か、それより後にしてください。")
+                raise Refused(tr("返却予定日は、今日か、それより後にしてください。"))
             loan = Loan.objects.create(hdd=hdd, borrower=borrower, lent_at=timezone.now(), due_on=due_on)
             hdd.holder = borrower
             _set(user, hdd, "hdd.lend", Hdd.LOANED,
                  f"貸出中：{borrower.display_name}" + (f"、返却予定 {due_on.isoformat()}" if due_on else ""))
     except IntegrityError:
-        raise Refused("ほかの人への貸出が、先に記録されました。") from None
+        raise Refused(tr("ほかの人への貸出が、先に記録されました。")) from None
     return loan
 
 
@@ -71,7 +73,7 @@ def give_back(user, hdd: Hdd) -> None:
         hdd = _fresh(user, hdd)
         loan = open_loan(hdd)
         if loan is None:
-            raise Refused("貸出中ではありません。")
+            raise Refused(tr("貸出中ではありません。"))
         if not (access.can_manage(user, hdd) or loan.borrower_id == user.pk):
             raise PermissionDenied
         loan.returned_at = timezone.now()
@@ -85,7 +87,7 @@ def report_missing(user, hdd: Hdd) -> None:
     with transaction.atomic():
         hdd = _fresh(user, hdd)
         if hdd.status not in (Hdd.AVAILABLE, Hdd.LOANED):
-            raise Refused(f"今の状態が「{hdd.get_status_display()}」のため、報告できません。")
+            raise Refused(tr("今の状態が「{status}」のため、報告できません。").format(status=hdd.get_status_display()))
         _set(user, hdd, "hdd.missing", Hdd.MISSING)
 
 
@@ -96,9 +98,9 @@ def mark(user, hdd: Hdd, action: str) -> None:
         if not access.can_manage(user, hdd):
             raise PermissionDenied
         if hdd.status not in allowed:
-            raise Refused(f"今の状態が「{hdd.get_status_display()}」のため、この操作はできません。")
+            raise Refused(tr("今の状態が「{status}」のため、この操作はできません。").format(status=hdd.get_status_display()))
         if status == Hdd.RETIRED and open_loan(hdd):
-            raise Refused("先に、返却を記録してください。")
+            raise Refused(tr("先に、返却を記録してください。"))
         _set(user, hdd, f"hdd.{action}", status or usual_status(hdd))
 
 
@@ -106,7 +108,7 @@ def change_owner(by, hdds: list, owner: User) -> None:
     """担当者を変える。IDと履歴は変わらない。手元にある（貸出中でない）ものは、保持者も新しい担当者にする。"""
     access.require_operator(by)
     if not owner.is_active:
-        raise Refused("利用を停止した人は、担当者にできません。")
+        raise Refused(tr("利用を停止した人は、担当者にできません。"))
     with transaction.atomic():
         for hdd in hdds:
             hdd = Hdd.objects.select_related("owner").get(pk=hdd.pk)

@@ -1,5 +1,6 @@
 {% extends "catalog/base.html" %}
-{% block title %}権限がありません{% endblock %}
-{% block heading %}この操作はできません{% endblock %}
-{% block content %}<p>{{ reason|default:"この操作の権限がありません。HDDの変更は担当者、利用者の管理は運用担当者が行います。" }}</p>
-<p><a class="button" href="/">検索に戻る</a></p>{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "権限がありません" %}{% endblock %}
+{% block heading %}{% translate "この操作はできません" %}{% endblock %}
+{% block content %}<p>{{ reason|default:_("この操作の権限がありません。HDDの変更は担当者、利用者の管理は運用担当者が行います。") }}</p>
+<p><a class="button" href="/">{% translate "検索に戻る" %}</a></p>{% endblock %}

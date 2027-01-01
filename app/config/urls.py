@@ -1,8 +1,9 @@
-"""URLの一覧。ログインなしで開けるのは login、static と、利用者がまだいないときの setup、restore だけ。"""
+"""URLの一覧。ログインなしで開けるのは login、language、static と、利用者がまだいないときの setup、restore だけ。"""
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.urls import path
+from django.views.i18n import set_language
 from django.views.static import serve
 
 from catalog import admin_views, api, local_scan, views
@@ -14,6 +15,7 @@ urlpatterns = [
     path("restore", admin_views.restore_page, name="restore"),
     path("backup", admin_views.backup_page, name="backup"),
     path("export", admin_views.export_page, name="export"),
+    path("language", login_not_required(set_language), name="language"),
     path("login", views.login_page, name="login"),
     path("logout", views.logout_page, name="logout"),
     path("password", views.password_page, name="password"),

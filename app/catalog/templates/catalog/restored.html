@@ -1,9 +1,10 @@
+{% load i18n %}
 <!doctype html>
-<html lang="ja">
-<head><meta charset="utf-8"><title>復元 - ラボのデータ管理システム</title><link rel="stylesheet" href="/static/catalog/style.css"></head>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
+<head><meta charset="utf-8"><title>{% translate "復元 - ラボのデータ管理システム" %}</title><link rel="stylesheet" href="/static/catalog/style.css"></head>
 <body class="centered"><main>
-<h1>切り替えました</h1>
-<p class="done">この窓を閉じて、アプリを開き直してください。</p>
-<p>開き直すと、最初に運用担当者を1人選び、パスワードを決めます。そのあと、在籍している人の仮パスワードを「利用者」の画面で発行し、確かめ終わってから共有を始めてください。</p>
+<h1>{% translate "切り替えました" %}</h1>
+<p class="done">{% translate "この窓を閉じて、アプリを開き直してください。" %}</p>
+<p>{% translate "開き直すと、最初に運用担当者を1人選び、パスワードを決めます。そのあと、在籍している人の仮パスワードを「利用者」の画面で発行し、確かめ終わってから共有を始めてください。" %}</p>
 </main></body>
 </html>

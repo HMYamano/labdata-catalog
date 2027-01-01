@@ -62,7 +62,7 @@ class V1Base(unittest.TestCase):
         self.settled()
 
     def settled(self):
-        self.edge.wait("!['', '検索しています。'].includes(document.getElementById('status').textContent)")
+        self.edge.wait("!['', '検索しています。', 'Searching.'].includes(document.getElementById('status').textContent)")
 
     def tearDown(self):
         outside = [r["url"] for r in self.edge.requests()
@@ -274,6 +274,41 @@ class DarkTest(LookBase):
 class NarrowTest(LookBase):
     def test_T13_every_page_fits_in_a_narrow_window(self):
         self.look("narrow", 390, "light")
+
+
+
+class EnglishTest(LookBase):
+    """言語の切り替え（決定021）。ボタンで英語にして、画面用プログラムの文も変わり、どの画面も幅に収まる。"""
+
+    def setUp(self):
+        super().setUp()
+        self.go("/")
+        self.edge.submit(".language button")
+        self.addCleanup(self.back)
+
+    def back(self):
+        self.go("/")
+        self.edge.submit(".language button")
+
+    def test_D021_scripts_speak_english(self):
+        e = self.edge
+        self.assertEqual(e.js("return document.documentElement.lang"), "en")
+        self.search("run0")
+        self.assertRegex(e.text("#status"), r"^\d+ files \(\d+ shown\)$")
+        self.assertIn("Copy path", e.text("#results tbody"))
+        self.assertIn("Modified 20", e.text("#results tbody"))
+        self.go(f"/browse?hdd={self.codes['normal']}")
+        e.wait("document.querySelector('button.folder') !== null")
+        self.assertRegex(e.text("#status"), r"folder.*\(checked \d{4}-\d\d-\d\d\)")
+        self.assertEqual(e.text("#up").strip(), "↑ Up")
+        self.go(f"/hdds/{self.codes['normal']}")
+        self.assertEqual(e.js("return [...document.querySelectorAll('h2')].map((x) => x.textContent)[0]"), "Current location")
+
+    def test_D021_every_page_fits_in_english(self):
+        self.look("en", 1200, "light")
+
+    def test_D021_every_page_fits_in_a_narrow_window_in_english(self):
+        self.look("en-narrow", 390, "light")
 
 
 if __name__ == "__main__":

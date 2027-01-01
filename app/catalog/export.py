@@ -8,6 +8,8 @@ import io
 import zipfile
 
 from django.utils import timezone
+from django.utils.translation import gettext as tr
+from django.utils.translation import gettext_lazy as tr_lazy
 
 from . import access
 from .catalogfile import parts
@@ -16,8 +18,8 @@ from .search import snapshot
 
 # 表計算ソフトが数式と解釈し得る先頭の文字。「'」も含めることで、付けた「'」を必ず元に戻せる
 FORMULA = ("=", "+", "-", "@", "＝", "＋", "－", "＠", "\t", "\r", "\n", "'")
-HDD_HEAD = ["HDD ID", "HDD名", "前のID", "区分", "状態", "担当者", "保持者", "保管場所", "返却予定日", "登録範囲", "ファイル数", "最終確認"]
-FILE_HEAD = ["HDD ID", "HDD名", "区分", "担当者", "登録範囲", "相対パス", "サイズ（バイト）", "更新日時", "前回の情報"]
+HDD_HEAD = ["HDD ID", tr_lazy("HDD名"), tr_lazy("前のID"), tr_lazy("区分"), tr_lazy("状態"), tr_lazy("担当者"), tr_lazy("保持者"), tr_lazy("保管場所"), tr_lazy("返却予定日"), tr_lazy("登録範囲"), tr_lazy("ファイル数"), tr_lazy("最終確認")]
+FILE_HEAD = ["HDD ID", tr_lazy("HDD名"), tr_lazy("区分"), tr_lazy("担当者"), tr_lazy("登録範囲"), tr_lazy("相対パス"), tr_lazy("サイズ（バイト）"), tr_lazy("更新日時"), tr_lazy("前回の情報")]
 CHUNK = 256 * 1024
 
 
@@ -104,7 +106,7 @@ def _file_rows(scopes):
             cursor.execute("SELECT rel_path, size, mtime, carried FROM catalog_file WHERE scan_id = %s ORDER BY id", [s.current_scan_id])
             while rows := cursor.fetchmany(5000):
                 for path, size, mtime, carried in rows:
-                    yield [*base, path, size, _when(mtime), "はい" if carried else ""]
+                    yield [*base, path, size, _when(mtime), tr("はい") if carried else ""]
 
 
 def _scopes(user) -> list:

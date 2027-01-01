@@ -14,12 +14,15 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as tr
+from django.utils.translation import gettext_lazy as tr_lazy
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import access, accounts, browse, custody, history, ids, ingest
 from .admin_views import LOCKED_MESSAGE, password_error
 from .models import Hdd, User
 from .text import normalize
+from .words import recorded
 
 
 class PlainForm(forms.ModelForm):
@@ -28,27 +31,27 @@ class PlainForm(forms.ModelForm):
 
 
 class HddForm(PlainForm):
-    old_ids = forms.CharField(label="前に使っていたID", required=False, max_length=300,
-                              help_text="旧IDがあれば入れる。検索に使えます（例：HDD-007）。複数はカンマで区切る。")
+    old_ids = forms.CharField(label=tr_lazy("前に使っていたID"), required=False, max_length=300,
+                              help_text=tr_lazy("旧IDがあれば入れる。検索に使えます（例：HDD-007）。複数はカンマで区切る。"))
 
     class Meta:
         model = Hdd
         fields = ["name", "location"]
         help_texts = {
-            "name": "見分けやすい名前（例：撮像データ 2026）。ほかのHDDと同じでもかまいません。",
-            "location": "HDDの現物を置く部屋や棚（例：実験室 棚2）。パソコンのフォルダの場所ではありません。空欄でもかまいません。",
+            "name": tr_lazy("見分けやすい名前（例：撮像データ 2026）。ほかのHDDと同じでもかまいません。"),
+            "location": tr_lazy("HDDの現物を置く部屋や棚（例：実験室 棚2）。パソコンのフォルダの場所ではありません。空欄でもかまいません。"),
         }
 
     def clean_old_ids(self):
         found = ids.split_aliases(self.cleaned_data["old_ids"])
         if len(found) > ids.MAX_ALIASES or any(len(t) > 50 for t in found):
-            raise forms.ValidationError("旧IDは、50文字までのものを10個までにしてください。")
+            raise forms.ValidationError(tr("旧IDは、50文字までのものを10個までにしてください。"))
         return found
 
 
 class NewHddForm(HddForm):
-    backup = forms.BooleanField(label="バックアップ用HDD", required=False,
-                                help_text="ほかのHDDの複製だけが入っている場合に付ける。原本と複製が混ざる場合は付けない。")
+    backup = forms.BooleanField(label=tr_lazy("バックアップ用HDD"), required=False,
+                                help_text=tr_lazy("ほかのHDDの複製だけが入っている場合に付ける。原本と複製が混ざる場合は付けない。"))
 
 
 class EditHddForm(HddForm):
@@ -82,7 +85,7 @@ def login_page(request):
                 target = request.GET.get("next", "")
                 ok = url_has_allowed_host_and_scheme(target, allowed_hosts=None) and target.startswith("/")
                 return redirect(target if ok else "/")
-            error = "ログイン名かパスワードが違います。"
+            error = tr("ログイン名かパスワードが違います。")
     return render(request, "catalog/login.html", {"error": error})
 
 
@@ -97,7 +100,7 @@ def password_page(request):
     form = PasswordChangeForm(request.user, request.POST or None, label_suffix="")
     if request.method == "POST" and form.is_valid():
         if form.cleaned_data["old_password"] == form.cleaned_data["new_password1"]:
-            form.add_error("new_password1", "今のパスワードと違うものにしてください。")
+            form.add_error("new_password1", tr("今のパスワードと違うものにしてください。"))
         else:
             with transaction.atomic():
                 request.user.must_change_password = False
@@ -146,13 +149,13 @@ def hdd_list(request):
         show = ""
     return render(request, "catalog/hdds.html", {
         "hdds": _with_loans(hdds.filter(filters[show]).order_by("name", "code")), "show": show,
-        "tabs": [("", "すべて"), ("mine", "自分の担当・手元"), ("attention", "確認が必要・貸出中"), ("retired", "退役")]})
+        "tabs": [("", tr("すべて")), ("mine", tr("自分の担当・手元")), ("attention", tr("確認が必要・貸出中")), ("retired", tr("退役"))]})
 
 
 @require_http_methods(["GET", "POST"])
 def hdd_new(request):
     if not settings.SCAN_ALLOWED:  # 決定014：登録は、管理用パソコンだけで行う
-        return render(request, "403.html", {"reason": "HDDの登録は、管理用のパソコンのアプリで行います。"}, status=403)
+        return render(request, "403.html", {"reason": tr("HDDの登録は、管理用のパソコンのアプリで行います。")}, status=403)
     form = NewHddForm(request.POST or None)
     proxy = settings.DESKTOP and request.user.is_operator  # 決定015：運用担当者は、ほかの人のHDDも登録できる
     owner = request.user
@@ -166,7 +169,7 @@ def hdd_new(request):
             accounts.log(request.user, "hdd.create", hdd.code, after=f"{hdd.name}／担当 {owner.display_name}")
         return redirect("hdd", code=hdd.code)
     return render(request, "catalog/hdd_form.html", {
-        "form": form, "title": "HDDを登録", "owners": access.active_users() if proxy else None, "owner": owner or request.user})
+        "form": form, "title": tr("HDDを登録"), "owners": access.active_users() if proxy else None, "owner": owner or request.user})
 
 
 def _detail(request, hdd, error="", status=200):
@@ -194,7 +197,7 @@ def hdd_edit(request, code):
     hdd = access.get_own_hdd(request.user, code)
 
     def summary(h):
-        return "／".join([h.name, h.location, h.get_kind_display(), *h.aliases.order_by("pk").values_list("text", flat=True)])
+        return "／".join([h.name, h.location, recorded(h.get_kind_display), *h.aliases.order_by("pk").values_list("text", flat=True)])
 
     before = summary(hdd)
     form = EditHddForm(request.POST or None, instance=hdd,
@@ -211,7 +214,7 @@ def hdd_edit(request, code):
             ids.set_aliases(hdd, form.cleaned_data["old_ids"])
             accounts.log(request.user, "hdd.edit", hdd.code, before=before, after=summary(hdd))
         return redirect("hdd", code=hdd.code)
-    return render(request, "catalog/hdd_form.html", {"form": form, "title": "HDDの情報を変更", "hdd": hdd})
+    return render(request, "catalog/hdd_form.html", {"form": form, "title": tr("HDDの情報を変更"), "hdd": hdd})
 
 
 def _number(text) -> int:
@@ -233,9 +236,9 @@ def hdd_record(request, code):
                 except ValueError:
                     due = None
                 if due is None:
-                    raise ingest.Refused("返却予定日が正しくありません。", 400)
+                    raise ingest.Refused(tr("返却予定日が正しくありません。"), 400)
             if borrower is None:
-                raise ingest.Refused("借りる人を選んでください。", 400)
+                raise ingest.Refused(tr("借りる人を選んでください。"), 400)
             custody.lend(user, hdd, borrower, due)
         elif action == "return":
             custody.give_back(user, hdd)
@@ -308,7 +311,7 @@ def user_action(request, pk, action):
         return _users(request, error=error)
     if action == "stop":
         if not accounts.stop(request.user, pk):
-            return _users(request, error="最後の運用担当者は停止できません。先に、別の運用担当者を招待してください。")
+            return _users(request, error=tr("最後の運用担当者は停止できません。先に、別の運用担当者を招待してください。"))
     elif action == "resume":
         accounts.resume(request.user, pk)
     else:
@@ -330,9 +333,9 @@ def handover_page(request, pk):
         owner = access.active_users().exclude(pk=person.pk).filter(pk=_number(request.POST.get("owner"))).first()
         error = password_error(request)
         if not error and not chosen:
-            error = "担当者を変えるHDDを選んでください。"
+            error = tr("担当者を変えるHDDを選んでください。")
         if not error and owner is None:
-            error = "新しい担当者を選んでください。"
+            error = tr("新しい担当者を選んでください。")
         if not error:
             custody.change_owner(request.user, chosen, owner)
             return redirect("handover", pk=pk)

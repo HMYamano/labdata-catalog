@@ -9,6 +9,7 @@ import secrets
 from django.conf import settings
 from django.http import HttpResponse, HttpResponseRedirect
 from django.utils.crypto import constant_time_compare
+from django.utils.translation import gettext as tr
 
 from . import backup
 
@@ -40,7 +41,7 @@ class DesktopWindow:
                 return response
         elif settings.DESKTOP_KEY and constant_time_compare(request.COOKIES.get(COOKIE, ""), settings.DESKTOP_KEY):
             if backup.switched() and not request.path.startswith("/static/"):  # 前のDBに、もう書かせない
-                return HttpResponse("復元したカタログに切り替えました。この窓を閉じて、アプリを開き直してください。", status=409,
+                return HttpResponse(tr("復元したカタログに切り替えました。この窓を閉じて、アプリを開き直してください。"), status=409,
                                     content_type="text/plain; charset=utf-8")
             return self.get_response(request)
-        return HttpResponse("デスクトップアプリの窓から使ってください。", status=403, content_type="text/plain; charset=utf-8")
+        return HttpResponse(tr("デスクトップアプリの窓から使ってください。"), status=403, content_type="text/plain; charset=utf-8")

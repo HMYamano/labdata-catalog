@@ -17,8 +17,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from django.conf import settings
+from django.utils.translation import gettext as tr
 
 from filelock import lock
+
+from . import words
 
 WARN_DAYS = 30
 START_SECONDS = 20
@@ -33,6 +36,7 @@ class ShareError(Exception):
 class Certificate:
     problem: str = ""
     not_after: datetime | None = None
+    expired: bool = False
     trusted: bool = False  # このパソコンのWindowsが信頼しているか
 
     @property
@@ -63,26 +67,26 @@ def parse(host: str, address: str, port, allow: str) -> dict:
     """設定を確かめる。正しくなければ ShareError。"""
     host = host.strip().lower()
     if not _HOST.fullmatch(host):
-        raise ShareError("名前は、英数字とハイフンとピリオドで入力してください（例：labdata.example.ac.jp）。")
+        raise ShareError(tr("名前は、英数字とハイフンとピリオドで入力してください（例：labdata.example.ac.jp）。"))
     try:
         ip = ipaddress.IPv4Address(address.strip())
     except ValueError:
-        raise ShareError("アドレスは、このパソコンのIPv4アドレスを入力してください（例：192.168.1.20）。") from None
+        raise ShareError(tr("アドレスは、このパソコンのIPv4アドレスを入力してください（例：192.168.1.20）。")) from None
     if ip.is_unspecified or ip.is_multicast:
-        raise ShareError("アドレスは、1つに決めてください。0.0.0.0（すべて）は使えません。")
+        raise ShareError(tr("アドレスは、1つに決めてください。0.0.0.0（すべて）は使えません。"))
     if not re.fullmatch(r"\d{1,5}", str(port).strip()) or not 1024 <= int(port) <= 65535:
-        raise ShareError("番号（ポート）は、1024から65535までで入力してください。")
+        raise ShareError(tr("番号（ポート）は、1024から65535までで入力してください。"))
     networks = []
     for part in filter(None, re.split(r"[\s,、]+", allow.strip())):
         try:
             network = ipaddress.IPv4Network(part)
         except ValueError:
-            raise ShareError("許可する範囲が正しくありません（例：192.168.1.0/24）。") from None
+            raise ShareError(tr("許可する範囲が正しくありません（例：192.168.1.0/24）。")) from None
         if network.prefixlen < 8:
-            raise ShareError("許可する範囲が広すぎます。研究室か学内の範囲だけにしてください。")
+            raise ShareError(tr("許可する範囲が広すぎます。研究室か学内の範囲だけにしてください。"))
         networks.append(str(network))
     if not networks:
-        raise ShareError("許可する範囲を入力してください（例：192.168.1.0/24）。")
+        raise ShareError(tr("許可する範囲を入力してください（例：192.168.1.0/24）。"))
     return {"host": host, "address": str(ip), "port": int(port), "allow": networks}
 
 
@@ -121,12 +125,12 @@ def _client() -> ssl.SSLContext:
 def certificate(host: str, path: Path | None = None) -> Certificate:
     path = path or folder()
     if not (path / "cert.pem").exists() or not (path / "key.pem").exists():
-        return Certificate("証明書と秘密鍵が、まだありません。")
+        return Certificate(tr("証明書と秘密鍵が、まだありません。"))
     try:
         server = server_context(path)
     except (ssl.SSLError, OSError, ValueError):
-        return Certificate("証明書と秘密鍵の組が正しくないか、秘密鍵に合言葉が付いています。"
-                           "PEM形式（文字のファイル）で、合言葉のないものを選んでください。")
+        return Certificate(tr("証明書と秘密鍵の組が正しくないか、秘密鍵に合言葉が付いています。"
+                           "PEM形式（文字のファイル）で、合言葉のないものを選んでください。"))
     client = _client()
     client.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
     client.check_hostname = False
@@ -139,13 +143,14 @@ def certificate(host: str, path: Path | None = None) -> Certificate:
         _peer(server, client, host)
     except ssl.SSLCertVerificationError as error:
         result.problem = {
-            9: "証明書は、まだ有効期間の前です。パソコンの時計を確かめてください。",
-            10: "証明書の期限が切れています。",
-            62: f"証明書の名前が、共有で使う名前（{host}）と合いません。",
-        }.get(error.verify_code, "証明書を確かめられませんでした。サーバー用の証明書か確かめてください。")
+            9: tr("証明書は、まだ有効期間の前です。パソコンの時計を確かめてください。"),
+            10: tr("証明書の期限が切れています。"),
+            62: tr("証明書の名前が、共有で使う名前（{host}）と合いません。").format(host=host),
+        }.get(error.verify_code, tr("証明書を確かめられませんでした。サーバー用の証明書か確かめてください。"))
+        result.expired = error.verify_code == 10
         return result
     except (ssl.SSLError, ValueError, OSError):
-        result.problem = "証明書を確かめられませんでした。サーバー用の証明書か確かめてください。"
+        result.problem = tr("証明書を確かめられませんでした。サーバー用の証明書か確かめてください。")
         return result
     system = _client()
     system.load_default_certs()
@@ -189,7 +194,7 @@ def expiry_days() -> int | None:
     if key != stamp:
         found = certificate(load().get("host", "localhost"))
         _cached = (stamp, found)
-    return -1 if "期限が切れて" in found.problem else found.days
+    return -1 if found.expired else found.days
 
 
 # ---------------------------------------------------------------- 開始と停止
@@ -199,7 +204,7 @@ def problems(config: dict | None = None) -> list:
     """共有を始められない理由。なければ空。"""
     config = load() if config is None else config
     if not config:
-        return ["名前とアドレスの設定がまだです。"]
+        return [tr("名前とアドレスの設定がまだです。")]
     problem = certificate(config["host"]).problem
     return [problem] if problem else []
 
@@ -242,13 +247,13 @@ def start() -> dict:
     while time.monotonic() < end:
         status = _status()
         if status.get("state") == "failed":
-            raise ShareError(status["error"])
+            raise ShareError(words.show(status["error"]))
         if status.get("state") == "running":
             return status
         if process.poll() is not None:
             break
         time.sleep(0.1)
-    raise ShareError("共有を始められませんでした。")
+    raise ShareError(tr("共有を始められませんでした。"))
 
 
 def stop() -> bool:

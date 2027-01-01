@@ -45,6 +45,8 @@ header nav a:hover { background: var(--soft); color: var(--fg); }
 header nav a[aria-current] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
 header nav a:focus-visible { outline-offset: -3px; }
 .account { display: flex; gap: 0.6rem; align-items: center; white-space: nowrap; }
+.language button { font-size: 0.8rem; padding: 0.1rem 0.55rem; font-weight: 500; }
+.language:nth-child(2) { margin-left: auto; }
 .account a { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .centered main { max-width: 30rem; padding-top: 8vh; }
 

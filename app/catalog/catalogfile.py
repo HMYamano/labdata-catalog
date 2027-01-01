@@ -14,6 +14,7 @@ from django.contrib.auth.hashers import make_password
 from django.core.exceptions import ValidationError
 from django.db import Error, connections, models, transaction
 from django.utils import timezone
+from django.utils.translation import gettext as tr
 
 from .models import AuditLog, File, Hdd, HddAlias, Loan, PreviousFile, Scan, Scope, User
 from .text import normalize
@@ -133,10 +134,10 @@ def _members(reader):
         with tarfile.open(fileobj=reader, mode="r|") as t:
             for info in t:
                 if not info.isreg() or info.size > MAX_PART:
-                    raise BadCatalog("保存ファイルの中に、想定しないものがあります。")
+                    raise BadCatalog(tr("保存ファイルの中に、想定しないものがあります。"))
                 yield info.name, t.extractfile(info).read()
     except (tarfile.TarError, EOFError, UnicodeError):
-        raise BadCatalog("保存ファイルが壊れているか、途中で切れています。") from None
+        raise BadCatalog(tr("保存ファイルが壊れているか、途中で切れています。")) from None
 
 
 def _load(data: bytes) -> dict:
@@ -145,7 +146,7 @@ def _load(data: bytes) -> dict:
     except (ValueError, RecursionError):
         value = None
     if not isinstance(value, dict):
-        raise BadCatalog("保存ファイルの形式が正しくありません。")
+        raise BadCatalog(tr("保存ファイルの形式が正しくありません。"))
     return value
 
 
@@ -158,28 +159,28 @@ def read(reader, take=None) -> dict:
     name, data = next(members, ("", b""))
     head = _load(data) if name == "format.json" else {}
     if head.get("format") != FORMAT:
-        raise BadCatalog("このアプリの保存ファイルではありません。")
+        raise BadCatalog(tr("このアプリの保存ファイルではありません。"))
     if head.get("version") != VERSION:
-        raise BadCatalog("この版のアプリでは読めない保存ファイルです。新しい版のアプリを使ってください。")
+        raise BadCatalog(tr("この版のアプリでは読めない保存ファイルです。新しい版のアプリを使ってください。"))
     seen, counts, manifest = [], dict.fromkeys(NAMES, 0), None
     for name, data in members:
         if manifest is not None:
-            raise BadCatalog("保存ファイルの目録のあとに、余分なものがあります。")
+            raise BadCatalog(tr("保存ファイルの目録のあとに、余分なものがあります。"))
         if name == "manifest.json":
             manifest = _load(data)
             continue
         table = name.split("/")[0]
         if table not in counts:
-            raise BadCatalog("保存ファイルの中に、想定しないものがあります。")
+            raise BadCatalog(tr("保存ファイルの中に、想定しないものがあります。"))
         rows = [_load(line) for line in data.splitlines()]
         counts[table] += len(rows)
         seen.append({"name": name, "rows": len(rows), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
         if take:
             take(table, rows)
     if manifest is None:
-        raise BadCatalog("保存ファイルが途中で切れています。")
+        raise BadCatalog(tr("保存ファイルが途中で切れています。"))
     if manifest.get("files") != seen or manifest.get("counts") != counts or manifest.get("created") != head.get("created"):
-        raise BadCatalog("保存ファイルの中身が、目録と合いません。")
+        raise BadCatalog(tr("保存ファイルの中身が、目録と合いません。"))
     return manifest
 
 
@@ -195,7 +196,7 @@ class _Into:
             values = []
             for r in rows:
                 if list(r) != FILE_COLUMNS or not isinstance(r["path"], str):
-                    raise BadCatalog("保存ファイルの項目が、この版と合いません。")
+                    raise BadCatalog(tr("保存ファイルの項目が、この版と合いません。"))
                 values.append((r["scan"], r["path"], normalize(r["path"]), r["size"], r["mtime"], r["carried"]))
             with connections[self.using].cursor() as cursor:
                 cursor.executemany(f"INSERT INTO {FILES[table]._meta.db_table} (scan_id, rel_path, norm, size, mtime, carried)"
@@ -206,7 +207,7 @@ class _Into:
         objects = []
         for r in rows:
             if r.keys() != fields.keys():
-                raise BadCatalog("保存ファイルの項目が、この版と合いません。")
+                raise BadCatalog(tr("保存ファイルの項目が、この版と合いません。"))
             objects.append(model(**{k: self._value(fields[k], v) for k, v in r.items()}, **self._made(model, r)))
         model.objects.using(self.using).bulk_create(objects, batch_size=500)
 
@@ -235,14 +236,14 @@ def restore_into(using: str, reader) -> dict:
             manifest = read(reader, _Into(using))
             with connections[using].cursor() as cursor:
                 if cursor.execute("PRAGMA foreign_key_check").fetchone():
-                    raise BadCatalog("保存ファイルの中で、IDのつながりが壊れています。")
+                    raise BadCatalog(tr("保存ファイルの中で、IDのつながりが壊れています。"))
             counted = dict(Counter(File.objects.using(using).values_list("scan", flat=True)))
             for pk, n in Scan.objects.using(using).filter(pk__in=Scope.objects.using(using).exclude(current_scan=None)
                                                           .values("current_scan")).values_list("pk", "file_count"):
                 if counted.pop(pk, 0) != n:
-                    raise BadCatalog("保存ファイルの中で、ファイルの件数が合いません。")
+                    raise BadCatalog(tr("保存ファイルの中で、ファイルの件数が合いません。"))
             if counted or manifest.get("kinds") != kinds(using):
-                raise BadCatalog("保存ファイルの中で、件数が合いません。")
+                raise BadCatalog(tr("保存ファイルの中で、件数が合いません。"))
     except (Error, ValidationError, TypeError, ValueError, OverflowError):
-        raise BadCatalog("保存ファイルの中身に、正しくない値があります。") from None
+        raise BadCatalog(tr("保存ファイルの中身に、正しくない値があります。")) from None
     return manifest

@@ -23,10 +23,11 @@ from django.conf import settings
 from django.core.management import call_command
 from django.db import connection, connections
 from django.utils import timezone
+from django.utils.translation import gettext as tr
 
 from filelock import lock
 
-from . import catalogfile
+from . import catalogfile, words
 from .catalogfile import BadCatalog
 from .search import snapshot
 
@@ -85,7 +86,7 @@ def encrypt(reader, writer, recipients: list) -> None:
     try:
         pyrage.encrypt_io(reader, out, [pyrage.x25519.Recipient.from_str(r) for r in recipients])
     except pyrage.EncryptError:
-        raise out.error or BackupError("暗号化の途中で失敗しました。") from None
+        raise out.error or BackupError(tr("暗号化の途中で失敗しました。")) from None
 
 
 def decrypt(reader, writer, secret: str) -> None:
@@ -135,9 +136,9 @@ def _age(text) -> timedelta | None:
 def set_destination(text: str) -> None:
     path = Path(text.strip().strip('"'))
     if not path.is_absolute() or not path.is_dir():
-        raise BackupError("保存先のフォルダが見つかりません。つないだ媒体の中に作ったフォルダを、C:\\…やE:\\…の形で入力してください。")
+        raise BackupError(tr("保存先のフォルダが見つかりません。つないだ媒体の中に作ったフォルダを、C:\\…やE:\\…の形で入力してください。"))
     if path.resolve().is_relative_to(Path(settings.DATA_DIR).resolve()) or path.parent == path:
-        raise BackupError("アプリのデータの中や、ドライブの一番上は選べません。別の媒体に、保存用のフォルダを作ってください。")
+        raise BackupError(tr("アプリのデータの中や、ドライブの一番上は選べません。別の媒体に、保存用のフォルダを作ってください。"))
     _save("config.json", {**config(), "destination": str(path)})
 
 
@@ -161,7 +162,7 @@ def confirm_recovery_key(secret: str) -> None:
     except ValueError:
         public = None
     if not now.get("pending") or public != now["pending"]:
-        raise BackupError("入力した復旧鍵が、作ったものと違います。控えを見直してください。")
+        raise BackupError(tr("入力した復旧鍵が、作ったものと違います。控えを見直してください。"))
     del now["pending"]
     _save("config.json", {**now, "recovery": public, "confirmed": _now()})
     if not (folder() / "server.key").exists():
@@ -180,9 +181,9 @@ def problems() -> list:
     c = config()
     found = []
     if not c.get("destination"):
-        found.append("保存先がまだ決まっていません。")
+        found.append(tr("保存先がまだ決まっていません。"))
     if not c.get("recovery"):
-        found.append("復旧鍵がまだありません。")
+        found.append(tr("復旧鍵がまだありません。"))
     return found
 
 
@@ -193,8 +194,8 @@ def warning() -> str:
     s = status()
     age = _age(s.get("last_success"))
     if age is None:
-        return "カタログのバックアップが、まだ一度も成功していません。"
-    return f"カタログのバックアップが、{age.days}日間成功していません。" if age >= WARN else ""
+        return tr("カタログのバックアップが、まだ一度も成功していません。")
+    return tr("カタログのバックアップが、{days}日間成功していません。").format(days=age.days) if age >= WARN else ""
 
 
 # ---------------------------------------------------------------- 保存
@@ -271,7 +272,7 @@ class _Decrypted:
             pass
         self.thread.join()
         if self.error:
-            raise BadCatalog("復旧鍵が違うか、保存ファイルが壊れています。")
+            raise BadCatalog(tr("復旧鍵が違うか、保存ファイルが壊れています。"))
 
     def close(self) -> None:
         self.stopped.set()
@@ -287,7 +288,7 @@ def _check(source, secret: str, take) -> dict:
             plain.thread.join(1)  # 復号の失敗で途切れたのなら、そちらの理由を伝える
             if plain.error is None:
                 raise
-            raise BadCatalog("復旧鍵が違うか、保存ファイルが壊れています。") from None
+            raise BadCatalog(tr("復旧鍵が違うか、保存ファイルが壊れています。")) from None
         plain.finish()
         return result
 
@@ -297,10 +298,10 @@ def _reason(error: Exception) -> str:
     if isinstance(error, (BackupError, BadCatalog)):
         return str(error)
     if isinstance(error, OSError) and (error.errno == errno.ENOSPC or getattr(error, "winerror", None) in (39, 112)):
-        return "保存先の空き容量が足りません。"
+        return tr("保存先の空き容量が足りません。")
     if isinstance(error, OSError):
-        return "保存先に書き込めませんでした。媒体がつながっているか確かめてください。"
-    return f"途中で失敗しました（{type(error).__name__}）。"
+        return tr("保存先に書き込めませんでした。媒体がつながっているか確かめてください。")
+    return tr("途中で失敗しました（{kind}）。").format(kind=type(error).__name__)
 
 
 def run() -> dict:
@@ -310,12 +311,12 @@ def run() -> dict:
         raise BackupError(" ".join(found))
     held = lock(folder() / "running.lock")
     if held is None:
-        raise BackupError("いま、別の保存が動いています。")
+        raise BackupError(tr("いま、別の保存が動いています。"))
     try:
         try:
             manifest, name = _write()
         except Exception as e:
-            _save("status.json", {**status(), "last_try": _now(), "error": _reason(e)})
+            _save("status.json", {**status(), "last_try": _now(), "error": words.recorded(lambda: _reason(e))})
             raise BackupError(_reason(e)) from None
         now = _now()
         done = {"last_success": now, "last_try": now, "error": "", "file": name, "kinds": manifest["kinds"],
@@ -341,7 +342,7 @@ def _write() -> tuple:
     c = config()
     where = Path(c["destination"])
     if not where.is_dir():
-        raise BackupError("保存先が見つかりません。媒体がつながっているか確かめてください。")
+        raise BackupError(tr("保存先が見つかりません。媒体がつながっているか確かめてください。"))
     name = timezone.localtime().strftime("labdata-%Y%m%d-%H%M%S-v1.labcat")
     partial = where / (name + ".partial")
     try:
@@ -353,7 +354,7 @@ def _write() -> tuple:
         with open(partial, "rb") as f:  # 書いたものを読み直し、サーバー用の鍵で最後まで確かめる
             manifest = _check(f, (folder() / "server.key").read_text(encoding="ascii"), catalogfile.read)
         if (where / name).exists():
-            raise BackupError("同じ名前の保存ファイルがあります。")
+            raise BackupError(tr("同じ名前の保存ファイルがあります。"))
         _patiently(lambda: os.rename(partial, where / name))
     finally:
         try:
@@ -450,7 +451,7 @@ def restore(source, size: int, secret: str) -> dict:
     """保存ファイル（開いたもの）を、新しいDBファイルに戻して確かめる。まだ切り替えない。"""
     held = lock(folder() / "restoring.lock")
     if held is None:
-        raise BackupError("いま、別の復元が動いています。")
+        raise BackupError(tr("いま、別の復元が動いています。"))
     with held:
         return _restore(source, size, secret)
 
@@ -459,10 +460,10 @@ def _restore(source, size: int, secret: str) -> dict:
     discard()
     _place().mkdir(parents=True, exist_ok=True)
     if shutil.disk_usage(_place()).free < size * 5:
-        raise BackupError("このパソコンの空き容量が足りません。")
+        raise BackupError(tr("このパソコンの空き容量が足りません。"))
     target = _place() / timezone.localtime().strftime("labdata-%Y%m%d-%H%M%S.sqlite3")
     if target.exists():
-        raise BackupError("少し待って、もう一度試してください。")
+        raise BackupError(tr("少し待って、もう一度試してください。"))
     alias = "restore"
     connections.databases[alias] = {**connections.databases["default"], "NAME": target}
     try:
@@ -473,7 +474,7 @@ def _restore(source, size: int, secret: str) -> dict:
     except (Exception, KeyboardInterrupt) as e:
         connections[alias].close()
         _remove(target)
-        raise BackupError(_reason(e) if not isinstance(e, OSError) else "このパソコンに、復元用のファイルを書けませんでした。") from None
+        raise BackupError(_reason(e) if not isinstance(e, OSError) else tr("このパソコンに、復元用のファイルを書けませんでした。")) from None
     finally:
         connections[alias].close()
         del connections[alias]
@@ -488,7 +489,7 @@ def switch() -> None:
     """次の起動から、復元したDBを使う。今までのDBは、そのまま残る。"""
     p = pending()
     if not p:
-        raise BackupError("切り替えられる復元がありません。")
+        raise BackupError(tr("切り替えられる復元がありません。"))
     c = config()
     if p.get("recovery"):
         c = {**c, "recovery": p["recovery"]}

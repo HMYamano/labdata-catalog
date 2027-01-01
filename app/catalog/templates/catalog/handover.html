@@ -1,35 +1,36 @@
 {% extends "catalog/base.html" %}
-{% block title %}引き継ぎ{% endblock %}
-{% block heading %}{{ person.display_name }}さんの引き継ぎ{% endblock %}
-{% block lead %}卒業や異動のときに、担当しているHDDを次の人へ渡します。IDと履歴は変わりません。{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "引き継ぎ" %}{% endblock %}
+{% block heading %}{% blocktranslate with display_name=person.display_name %}{{ display_name }}さんの引き継ぎ{% endblocktranslate %}{% endblock %}
+{% block lead %}{% translate "卒業や異動のときに、担当しているHDDを次の人へ渡します。IDと履歴は変わりません。" %}{% endblock %}
 {% block content %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <ol class="card">
-  <li>下の一覧を、HDDの現物（外装のID、置き場所）と見比べます。</li>
-  <li>研究室に残るものは、新しい担当者を選んで変更します。持ち出すものは、HDDの画面で「退役」にします。</li>
-  <li>新しい担当者が検索と再スキャンをできることを確かめてから、<a href="/users">利用者</a>の画面で{{ person.display_name }}さんを停止します。</li>
+  <li>{% translate "下の一覧を、HDDの現物（外装のID、置き場所）と見比べます。" %}</li>
+  <li>{% translate "研究室に残るものは、新しい担当者を選んで変更します。持ち出すものは、HDDの画面で「退役」にします。" %}</li>
+  <li>{% blocktranslate with name=person.display_name %}新しい担当者が検索と再スキャンをできることを確かめてから、<a href="/users">利用者</a>の画面で{{ name }}さんを停止します。{% endblocktranslate %}</li>
 </ol>
 {% if hdds %}
 <form method="post">{% csrf_token %}
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>選ぶ</th><th>HDD</th><th>状態</th><th>関係</th><th>保管場所</th></tr></thead>
+  <thead><tr><th>{% translate "選ぶ" %}</th><th>HDD</th><th>{% translate "状態" %}</th><th>{% translate "関係" %}</th><th>{% translate "保管場所" %}</th></tr></thead>
   <tbody>
   {% for h in hdds %}
-  <tr><td>{% if h.owner == person %}<input type="checkbox" name="hdd" value="{{ h.code }}" checked aria-label="{{ h.name }}（{{ h.code }}）">{% endif %}</td>
+  <tr><td>{% if h.owner == person %}<input type="checkbox" name="hdd" value="{{ h.code }}" checked aria-label="{% blocktranslate with name=h.name code=h.code %}{{ name }}（{{ code }}）{% endblocktranslate %}">{% endif %}</td>
       <td><a href="/hdds/{{ h.code }}"><strong>{{ h.name }}</strong></a><br><span class="code meta">{{ h.code }}</span></td>
       <td>{% include "catalog/_status.html" %}</td>
-      <td>{% if h.owner == person %}担当{% endif %}{% if h.owner == person and h.holder == person %}・{% endif %}{% if h.holder == person %}手元にある{% endif %}</td>
-      <td data-label="保管場所">{{ h.location|default:"未記入" }}</td></tr>
+      <td>{% if h.owner == person %}{% translate "担当" %}{% endif %}{% if h.owner == person and h.holder == person %}{% translate "・" %}{% endif %}{% if h.holder == person %}{% translate "手元にある" %}{% endif %}</td>
+      <td data-label="{% translate '保管場所' %}">{{ h.location|default:_("未記入") }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 <div class="card fields">
-  <label>新しい担当者 <select name="owner" required><option value="">選んでください</option>{% for u in owners %}<option value="{{ u.pk|stringformat:"d" }}">{{ u.display_name }}</option>{% endfor %}</select></label>
-  <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
-  <button class="primary">選んだHDDの担当者を変える</button>
+  <label>{% translate "新しい担当者" %} <select name="owner" required><option value="">{% translate "選んでください" %}</option>{% for u in owners %}<option value="{{ u.pk|stringformat:"d" }}">{{ u.display_name }}</option>{% endfor %}</select></label>
+  <label>{% translate "あなたのパスワード" %} <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary">{% translate "選んだHDDの担当者を変える" %}</button>
 </div>
 </form>
-{% else %}<p class="done">担当か、手元にあるHDDはありません。停止してかまいません。</p>{% endif %}
+{% else %}<p class="done">{% translate "担当か、手元にあるHDDはありません。停止してかまいません。" %}</p>{% endif %}
 {% endblock %}

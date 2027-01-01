@@ -1,38 +1,39 @@
 {% extends "catalog/base.html" %}
-{% block title %}利用者{% endblock %}
-{% block heading %}利用者{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "利用者" %}{% endblock %}
+{% block heading %}{% translate "利用者" %}{% endblock %}
 {% block content %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 {% if temporary_password %}
 <div class="card">
-  <h2>{{ target.display_name }}さんの仮パスワード</h2>
-  <p>ログイン名：<strong>{{ target.username }}</strong></p>
-  <p class="url"><span id="temporary" class="code">{{ temporary_password }}</span> <button type="button" class="copy" data-copy="{{ temporary_password }}">コピー</button></p>
-  <p class="warn">この画面を閉じると、もう表示できません。本人に直接伝えてください。最初のログインで変更を求めます。</p>
+  <h2>{% blocktranslate with display_name=target.display_name %}{{ display_name }}さんの仮パスワード{% endblocktranslate %}</h2>
+  <p>{% translate "ログイン名：" %}<strong>{{ target.username }}</strong></p>
+  <p class="url"><span id="temporary" class="code">{{ temporary_password }}</span> <button type="button" class="copy" data-copy="{{ temporary_password }}">{% translate "コピー" %}</button></p>
+  <p class="warn">{% translate "この画面を閉じると、もう表示できません。本人に直接伝えてください。最初のログインで変更を求めます。" %}</p>
 </div>
 {% endif %}
 <div class="card table">
 <table class="stack">
-  <thead><tr><th>利用者</th><th>役割</th><th>担当・手元のHDD</th><th>操作（あなたのパスワードが必要）</th></tr></thead>
+  <thead><tr><th>{% translate "利用者" %}</th><th>{% translate "役割" %}</th><th>{% translate "担当・手元のHDD" %}</th><th>{% translate "操作（あなたのパスワードが必要）" %}</th></tr></thead>
   <tbody>
   {% for u in users %}
-  <tr><td><strong>{{ u.display_name }}</strong><br><span class="meta">{{ u.username }}</span>{% if not u.is_active %} <span class="badge">停止中</span>{% endif %}</td>
-    <td>{% if u.is_operator %}運用担当者{% else %}メンバー{% endif %}</td>
-    <td>{% if u.owned or u.held %}担当 {{ u.owned }}台、手元 {{ u.held }}台<br><a href="/users/{{ u.pk|stringformat:"d" }}/handover">引き継ぎ</a>{% if not u.is_active %} <span class="badge warn">引き継ぎがまだ</span>{% endif %}{% else %}なし{% endif %}</td>
+  <tr><td><strong>{{ u.display_name }}</strong><br><span class="meta">{{ u.username }}</span>{% if not u.is_active %} <span class="badge">{% translate "停止中" %}</span>{% endif %}</td>
+    <td>{% if u.is_operator %}{% translate "運用担当者" %}{% else %}{% translate "メンバー" %}{% endif %}</td>
+    <td>{% if u.owned or u.held %}{% blocktranslate with owned=u.owned held=u.held %}担当 {{ owned }}台、手元 {{ held }}台{% endblocktranslate %}<br><a href="/users/{{ u.pk|stringformat:"d" }}/handover">{% translate "引き継ぎ" %}</a>{% if not u.is_active %} <span class="badge warn">{% translate "引き継ぎがまだ" %}</span>{% endif %}{% else %}{% translate "なし" %}{% endif %}</td>
     <td><form method="post" class="inline">{% csrf_token %}
-      <input name="password" type="password" autocomplete="current-password" required aria-label="あなたのパスワード" placeholder="パスワード">
-      {% if u.is_active %}<button class="small" formaction="/users/{{ u.pk|stringformat:"d" }}/stop">停止</button>
-      <button class="small" formaction="/users/{{ u.pk|stringformat:"d" }}/reset">仮パスワードを発行</button>
-      {% else %}<button class="small" formaction="/users/{{ u.pk|stringformat:"d" }}/resume">再開</button>{% endif %}
+      <input name="password" type="password" autocomplete="current-password" required aria-label="{% translate 'あなたのパスワード' %}" placeholder="{% translate 'パスワード' %}">
+      {% if u.is_active %}<button class="small" formaction="/users/{{ u.pk|stringformat:"d" }}/stop">{% translate "停止" %}</button>
+      <button class="small" formaction="/users/{{ u.pk|stringformat:"d" }}/reset">{% translate "仮パスワードを発行" %}</button>
+      {% else %}<button class="small" formaction="/users/{{ u.pk|stringformat:"d" }}/resume">{% translate "再開" %}</button>{% endif %}
     </form></td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
-<h2>招待する</h2>
+<h2>{% translate "招待する" %}</h2>
 <form method="post" action="/users" class="fields card">{% csrf_token %}
   {{ form.as_div }}
-  <label>あなたのパスワード <input name="password" type="password" autocomplete="current-password" required></label>
-  <button class="primary">招待する</button>
+  <label>{% translate "あなたのパスワード" %} <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary">{% translate "招待する" %}</button>
 </form>
 {% endblock %}

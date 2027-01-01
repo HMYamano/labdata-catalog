@@ -10,6 +10,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
+from django.utils.translation import gettext as tr
 
 from .models import AuditLog, LoginFailure, User
 
@@ -75,7 +76,7 @@ def create_first_operator(username: str, display_name: str, password: str) -> Us
     user = User(username=User.normalize_username(username), display_name=display_name, is_operator=True)
     with transaction.atomic():
         if User.objects.exists():
-            raise ValidationError("利用者がもう登録されています。")
+            raise ValidationError(tr("利用者がもう登録されています。"))
         user.full_clean(exclude=["password"])
         validate_password(password, user)
         user.set_password(password)
@@ -95,7 +96,7 @@ def claim_operator(username: str, password: str) -> User:
     with transaction.atomic():
         user = User.objects.filter(username=username, is_operator=True, is_active=True).first()
         if user is None or not needs_setup():
-            raise ValidationError("運用担当者を選んでください。")
+            raise ValidationError(tr("運用担当者を選んでください。"))
         validate_password(password, user)
         user.set_password(password)
         user.must_change_password = False

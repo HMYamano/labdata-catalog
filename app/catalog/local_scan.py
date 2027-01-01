@@ -10,9 +10,10 @@ import threading
 
 from django.conf import settings
 from django.http import Http404, StreamingHttpResponse
+from django.utils.translation import gettext as tr
 from django.views.decorators.http import require_POST
 
-from . import ingest
+from . import ingest, words
 from .api import json_api
 
 picker = None  # フォルダを選ぶ窓を開き、場所（取り消しなら None）を返す関数。デスクトップアプリが入れる
@@ -84,10 +85,10 @@ def start(request, body):
     ingest.check_hdd(request.user, body.get("hdd"), body.get("id_tail"))  # 窓を開く前に、権限とIDを確かめる
     with _lock:
         if _job and _job.state == "picking":
-            raise ingest.Refused("フォルダを選ぶ窓が、もう開いています。ほかの窓の後ろに隠れていないか確かめてください。")
+            raise ingest.Refused(tr("フォルダを選ぶ窓が、もう開いています。ほかの窓の後ろに隠れていないか確かめてください。"))
         if _job and _job.state == "reading":
             if _job.user_id != request.user.pk:
-                raise ingest.Refused("ほかの人の読み取りが動いています。終わるまで待ってください。")
+                raise ingest.Refused(tr("ほかの人の読み取りが動いています。終わるまで待ってください。"))
             _job.stop.set()  # 画面を開き直した場合。前の読み取りは捨てる
         job = _job = Job(request.user.pk)
     threading.Thread(target=job.run, daemon=True).start()
@@ -97,7 +98,7 @@ def start(request, body):
 @json_api
 def status(request, body):
     job = _find(request.user, body.get("job"))
-    return {"state": job.state, "files": job.files, "folders": job.folders, "unreadable": job.unreadable, "error": job.error}
+    return {"state": job.state, "files": job.files, "folders": job.folders, "unreadable": job.unreadable, "error": words.show(job.error)}
 
 
 @json_api

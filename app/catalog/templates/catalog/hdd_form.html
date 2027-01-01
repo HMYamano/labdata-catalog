@@ -1,14 +1,15 @@
 {% extends "catalog/base.html" %}
+{% load i18n %}
 {% block title %}{{ title }}{% endblock %}
 {% block heading %}{{ title }}{% endblock %}
-{% block lead %}{% if hdd %}{{ hdd.code }}（IDは変わりません）{% else %}登録すると、HDDの外装に貼るIDを発行します。{% endif %}{% endblock %}
+{% block lead %}{% if hdd %}{% blocktranslate with code=hdd.code %}{{ code }}（IDは変わりません）{% endblocktranslate %}{% else %}{% translate "登録すると、HDDの外装に貼るIDを発行します。" %}{% endif %}{% endblock %}
 {% block content %}
 <form method="post" class="fields card">{% csrf_token %}
   {% if owners %}
-  <label>担当者 <span class="hint">このHDDの登録内容に責任を持つ人。ほかの人のHDDを預かって登録するときは、持ち主を選ぶ</span>
+  <label>{% translate "担当者" %} <span class="hint">{% translate "このHDDの登録内容に責任を持つ人。ほかの人のHDDを預かって登録するときは、持ち主を選ぶ" %}</span>
     <select name="owner">{% for u in owners %}<option value="{{ u.pk|stringformat:"d" }}"{% if u == owner %} selected{% endif %}>{{ u.display_name }}</option>{% endfor %}</select></label>
   {% endif %}
   {{ form.as_div }}
-  <div class="inline"><button class="primary">保存する</button>{% if hdd %}<a class="button" href="/hdds/{{ hdd.code }}">やめる</a>{% endif %}</div>
+  <div class="inline"><button class="primary">{% translate "保存する" %}</button>{% if hdd %}<a class="button" href="/hdds/{{ hdd.code }}">{% translate "やめる" %}</a>{% endif %}</div>
 </form>
 {% endblock %}

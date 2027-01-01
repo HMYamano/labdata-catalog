@@ -49,6 +49,8 @@ assert get("/").status == 403
 page = get("/setup", Cookie=cookie)
 assert page.status == 200 and "最初の設定" in page.read().decode()
 assert get("/static/catalog/style.css", Cookie=cookie).status == 200
+page = get("/setup", **{"Cookie": cookie, "Accept-Language": "en-US"})  # 訳も入っているか
+assert "First-time setup" in page.read().decode()
 server.shutdown()
 import io
 import share_server
@@ -122,7 +124,7 @@ def make(python: Path, site: Path, out: Path) -> Path:
     for name in ("LICENSE", "NOTICE"):
         shutil.copy2(ROOT / name, kit / name)
     (kit / "docs").mkdir()
-    for name in ("manual.md", "labcat.md"):
+    for name in ("manual.md", "manual.en.md", "labcat.md"):
         shutil.copy2(ROOT / "docs" / name, kit / "docs" / name)
     (kit / "ラボのデータ管理.cmd").write_bytes(START.replace("\n", "\r\n").encode("cp932"))
     files = {p.relative_to(kit).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(kit.rglob("*")) if p.is_file()}

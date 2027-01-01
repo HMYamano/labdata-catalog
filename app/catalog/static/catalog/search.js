@@ -2,8 +2,10 @@
 
 import { $, api, element, formatBytes, formatDate, formatInt } from './common.js';
 import { SAVED_SEARCH } from './ui.js';
+import { t } from './words.js';
 
 const BADGES = { available: 'ok', loaned: 'info', missing: 'error', broken: 'error', preparing: 'warn' };
+const WHOLE = ['全体', 'Whole drive']; // 分けずに登録したときの範囲名
 const FIELDS = ['q', 'hdd-name', 'hdd', 'owner'];
 
 let latest = 0; // 古い応答が、新しい応答を上書きしないための番号
@@ -27,14 +29,14 @@ function hddLink(code) {
 function badges(r) {
   const list = [];
   if (r.status !== 'available') list.push(element('span', r.status_label, 'badge ' + (BADGES[r.status] || '')));
-  if (r.kind !== 'normal') list.push(element('span', r.kind === 'backup' ? 'バックアップ' : '区分は未確認', 'badge'));
+  if (r.kind !== 'normal') list.push(element('span', r.kind === 'backup' ? t('バックアップ') : t('区分は未確認'), 'badge'));
   return list.flatMap((b) => [b, ' ']);
 }
 
 function place(r) {
-  if (r.status === 'loaned') return r.holder + 'さんの手元' + (r.due ? '（返却予定 ' + r.due + '）' : '');
-  if (r.status === 'missing') return '所在不明（元の場所：' + (r.location || '未記入') + '）';
-  return r.location || '保管場所は未記入';
+  if (r.status === 'loaned') return r.due ? t('{0}さんの手元（返却予定 {1}）', r.holder, r.due) : t('{0}さんの手元', r.holder);
+  if (r.status === 'missing') return t('所在不明（元の場所：{0}）', r.location || t('未記入'));
+  return r.location || t('保管場所は未記入');
 }
 
 function row(r) {
@@ -42,20 +44,20 @@ function row(r) {
   tr.tabIndex = -1;
   const file = element('td');
   file.append(element('strong', r.path.slice(r.path.lastIndexOf('/') + 1), 'file'), ' ');
-  if (r.carried) file.append(element('span', '前回の情報', 'badge warn'), ' ');
+  if (r.carried) file.append(element('span', t('前回の情報'), 'badge warn'), ' ');
   const path = element('div', r.path, 'path');
-  path.append(' ', copyButton(r.path, 'パスをコピー'));
+  path.append(' ', copyButton(r.path, t('パスをコピー')));
   file.append(path);
   const hdd = element('td');
   const name = element('div');
   name.append(element('strong', r.hdd_name), ' ', ...badges(r));
-  hdd.append(name, hddLink(r.hdd), ' ', copyButton(r.hdd, 'IDをコピー'));
-  if (r.scope !== '全体') hdd.append(element('div', '範囲：' + r.scope, 'path')); // 分けて登録したときだけ出す
+  hdd.append(name, hddLink(r.hdd), ' ', copyButton(r.hdd, t('IDをコピー')));
+  if (!WHOLE.includes(r.scope)) hdd.append(element('div', t('範囲：{0}', r.scope), 'path')); // 分けて登録したときだけ出す
   const where = element('td');
   where.append(element('strong', r.owner), element('div', place(r)));
   const info = element('td');
-  info.append(element('div', formatBytes(r.size)), element('div', '更新 ' + formatDate(r.mtime), 'meta'),
-    element('div', 'HDDの確認 ' + formatDate(r.checked_at).slice(0, 10), 'meta'));
+  info.append(element('div', formatBytes(r.size)), element('div', t('更新 {0}', formatDate(r.mtime)), 'meta'),
+    element('div', t('HDDの確認 {0}', formatDate(r.checked_at).slice(0, 10)), 'meta'));
   tr.append(file, hdd, where, info);
   return tr;
 }
@@ -89,16 +91,16 @@ function paint(q) {
   CSS.highlights.set('hit', new Highlight(...ranges));
 }
 
-const count = (n, over) => formatInt(n) + (over ? '件以上' : '件');
+const count = (n, over) => t(over ? '{0}件以上' : '{0}件', formatInt(n));
 
 function showCounts(r) {
   const searched = current.q.trim() !== '';
-  if (!searched) $('status').textContent = '検索語を入力してください。';
-  else if (r.count === 0) $('status').textContent = r.backup ? 'バックアップ以外に一致なし' : '登録範囲に一致なし';
-  else $('status').textContent = count(r.count, r.over) + '（' + formatInt(shown) + '件を表示）';
-  $('backup-note').textContent = r.backup ? (current.backup || current.hdd.trim() ? 'うち' : 'ほかに') + 'バックアップ' + count(r.backup, r.backup_over) : '';
+  if (!searched) $('status').textContent = t('検索語を入力してください。');
+  else if (r.count === 0) $('status').textContent = r.backup ? t('バックアップ以外に一致なし') : t('登録範囲に一致なし');
+  else $('status').textContent = t('{0}（{1}件を表示）', count(r.count, r.over), formatInt(shown));
+  $('backup-note').textContent = r.backup ? t(current.backup || current.hdd.trim() ? 'うちバックアップ{0}' : 'ほかにバックアップ{0}', count(r.backup, r.backup_over)) : '';
   $('backup-toggle').hidden = !r.backup || current.hdd.trim() !== '';
-  $('backup-toggle').textContent = current.backup ? 'バックアップを隠す' : 'バックアップも表示';
+  $('backup-toggle').textContent = current.backup ? t('バックアップを隠す') : t('バックアップも表示');
 }
 
 async function run(more) {
@@ -110,7 +112,7 @@ async function run(more) {
   }
   latest += 1;
   const id = latest;
-  $('status').textContent = '検索しています。';
+  $('status').textContent = t('検索しています。');
   $('more').disabled = true;
   let r;
   try {
@@ -128,8 +130,8 @@ async function run(more) {
   if (shown === 0) {
     $('results').tBodies[0].replaceChildren(...rows);
     $('hdds').replaceChildren(...r.hdds.map((h) => {
-      const li = element('li', 'HDD：' + h.name + ' ');
-      li.append(hddLink(h.code), ' ', ...badges(h), element('div', '担当 ' + h.owner + '、' + place(h), 'meta'));
+      const li = element('li', t('HDD：{0}', h.name) + ' ');
+      li.append(hddLink(h.code), ' ', ...badges(h), element('div', t('担当 {0}、{1}', h.owner, place(h)), 'meta'));
       return li;
     }));
     if (rows.length) rows[0].tabIndex = 0;

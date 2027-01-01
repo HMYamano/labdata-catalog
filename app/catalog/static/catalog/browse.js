@@ -1,6 +1,7 @@
 // フォルダで見る（決定020）。フォルダの名前は本文で送り、URLにもブラウザの履歴にも残さない。
 
 import { $, api, element, formatBytes, formatDate, formatInt } from './common.js';
+import { t } from './words.js';
 
 const visited = []; // 見た場所。ブラウザの履歴には、この中の番号だけを入れる
 let latest = 0; // 古い応答が、新しい応答を上書きしないための番号
@@ -20,8 +21,8 @@ function line(first, size, date) {
   name.append(...first);
   const s = element('td', size, 'nowrap');
   const d = element('td', date, 'nowrap');
-  if (size) s.dataset.label = '大きさ';
-  if (date) d.dataset.label = '更新';
+  if (size) s.dataset.label = t('大きさ');
+  if (date) d.dataset.label = t('更新');
   tr.append(name, s, d);
   return tr;
 }
@@ -30,16 +31,16 @@ const inside = (name) => (here.path ? here.path + '/' : '') + name;
 
 function rows(r) {
   if (!r.scope) {
-    return r.scopes.map((s) => line([openButton(s.name, { ...here, scope: s.id }, 'folder')], formatInt(s.files) + '件', ''));
+    return r.scopes.map((s) => line([openButton(s.name, { ...here, scope: s.id }, 'folder')], t('{0}件', formatInt(s.files)), ''));
   }
-  const list = r.folders.map((f) => line([openButton(f.name, { ...here, path: inside(f.name) }, 'folder')], formatInt(f.files) + '件', ''));
-  list.push(...r.unreadable.map((n) => line([element('span', n, 'path'), ' ', element('span', '読めなかった場所', 'badge warn')], '', '')));
+  const list = r.folders.map((f) => line([openButton(f.name, { ...here, path: inside(f.name) }, 'folder')], t('{0}件', formatInt(f.files)), ''));
+  list.push(...r.unreadable.map((n) => line([element('span', n, 'path'), ' ', element('span', t('読めなかった場所'), 'badge warn')], '', '')));
   for (const f of r.files) {
-    const b = element('button', 'パスをコピー', 'copy');
+    const b = element('button', t('パスをコピー'), 'copy');
     b.type = 'button';
     b.dataset.copy = f.path;
     const first = [element('span', f.name, 'file'), ' '];
-    if (f.carried) first.push(element('span', '前回の情報', 'badge warn'), ' ');
+    if (f.carried) first.push(element('span', t('前回の情報'), 'badge warn'), ' ');
     list.push(line([...first, b], formatBytes(f.size), formatDate(f.mtime)));
   }
   return list;
@@ -47,11 +48,11 @@ function rows(r) {
 
 function crumbs(r) {
   const top = { hdd: here.hdd, scope: null, path: '' };
-  const list = [['最初のフォルダ', top]];
+  const list = [[t('最初のフォルダ'), top]];
   if (r.scopes.length > 1 && r.scope) list.push([r.scope.name, { ...top, scope: here.scope }]);
   const parts = here.path ? here.path.split('/') : [];
   parts.forEach((name, i) => list.push([name, { ...here, path: parts.slice(0, i + 1).join('/') }]));
-  const up = openButton('↑ 1つ上へ', (list.at(-2) || list[0])[1], 'small');
+  const up = openButton(t('↑ 1つ上へ'), (list.at(-2) || list[0])[1], 'small');
   up.id = 'up';
   up.disabled = list.length < 2;
   $('crumbs').replaceChildren(up, ...list.flatMap(([name, where], i) => {
@@ -62,11 +63,11 @@ function crumbs(r) {
 }
 
 function summary(r) {
-  if (!r.scope) return '範囲に分けて登録されています。見たい範囲を選んでください。';
+  if (!r.scope) return t('範囲に分けて登録されています。見たい範囲を選んでください。');
   const parts = [];
-  if (r.folder_count) parts.push('フォルダ ' + formatInt(r.folder_count) + '個');
-  if (r.file_count) parts.push('ファイル ' + formatInt(r.file_count) + '件');
-  return (parts.join('、') || '何もありません') + '（' + formatDate(r.checked_at).slice(0, 10) + ' に確認した内容）';
+  if (r.folder_count) parts.push(t('フォルダ {0}個', formatInt(r.folder_count)));
+  if (r.file_count) parts.push(t('ファイル {0}件', formatInt(r.file_count)));
+  return t('{0}（{1} に確認した内容）', parts.join(t('、')) || t('何もありません'), formatDate(r.checked_at).slice(0, 10));
 }
 
 async function show(more, focus) {
@@ -74,13 +75,13 @@ async function show(more, focus) {
   const id = latest;
   const offset = more ? answer.next : 0;
   $('more').disabled = true;
-  if (!more) $('status').textContent = '読み込んでいます。';
+  if (!more) $('status').textContent = t('読み込んでいます。');
   let r;
   try {
     r = await api('/api/browse', { ...here, offset });
   } catch (e) {
     if (id !== latest) return;
-    $('status').textContent = e.status === 404 ? 'このフォルダは見つかりません。一覧が更新された可能性があります。HDDを選び直してください。' : e.message;
+    $('status').textContent = e.status === 404 ? t('このフォルダは見つかりません。一覧が更新された可能性があります。HDDを選び直してください。') : e.message;
     $('more').disabled = false;
     if (!more) { $('items').hidden = true; $('more').hidden = true; }
     return;

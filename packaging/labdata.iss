@@ -9,12 +9,12 @@
 #ifndef Kit
   #error Kit を指定してください
 #endif
-#define AppName "ラボのデータ管理"
+#define Start "ラボのデータ管理.cmd"
 #define Home "https://github.com/HMYamano/labdata-catalog"
 
 [Setup]
 AppId={{7C0B6B1E-52B5-4D0B-9C39-6E0E5B8F2A41}
-AppName={#AppName}
+AppName={cm:Title}
 AppVersion={#AppVersion}
 AppPublisher=HMYamano
 AppPublisherURL={#Home}
@@ -30,16 +30,31 @@ LicenseFile=..\LICENSE
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\icon.ico
 WizardStyle=modern
+ShowLanguageDialog=auto
 Compression=lzma2
 SolidCompression=yes
 OutputDir=..\generated\installer
 OutputBaseFilename=labdata-setup-{#AppVersion}
 
 [Languages]
+; Windowsの表示の言語に合わせる。どちらでもなければ、先頭の英語
+Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
 
+[CustomMessages]
+ja.Title=ラボのデータ管理
+en.Title=Lab Data Catalog
+ja.DesktopIcon=デスクトップにアイコンを作る
+en.DesktopIcon=Create a desktop icon
+ja.OpenApp=アプリを開く
+en.OpenApp=Open the app
+ja.Busy=アプリか共有が動いています。「共有」の画面で共有を止め、アプリの窓を閉じてから、もう一度行ってください。
+en.Busy=The app or sharing is still running. Stop sharing on the Sharing page, close the app window, and try again.
+ja.DataKept=登録したデータは消していません。%n%1%n要らなくなったときは、このフォルダを消してください。
+en.DataKept=Your registered data has not been deleted.%n%1%nDelete this folder when you no longer need it.
+
 [Tasks]
-Name: "desktopicon"; Description: "デスクトップにアイコンを作る"
+Name: "desktopicon"; Description: "{cm:DesktopIcon}"
 
 [InstallDelete]
 ; 前の版のプログラムだけを消す。このアプリが入っている場所でなければ、何もしない
@@ -53,11 +68,11 @@ Source: "{#Kit}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ign
 Source: "icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppName}.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\icon.ico"; Flags: runminimized
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppName}.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\icon.ico"; Flags: runminimized; Tasks: desktopicon
+Name: "{autoprograms}\{cm:Title}"; Filename: "{app}\{#Start}"; WorkingDir: "{app}"; IconFilename: "{app}\icon.ico"; Flags: runminimized
+Name: "{autodesktop}\{cm:Title}"; Filename: "{app}\{#Start}"; WorkingDir: "{app}"; IconFilename: "{app}\icon.ico"; Flags: runminimized; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppName}.cmd"; Description: "アプリを開く"; WorkingDir: "{app}"; Flags: postinstall shellexec nowait skipifsilent runminimized
+Filename: "{app}\{#Start}"; Description: "{cm:OpenApp}"; WorkingDir: "{app}"; Flags: postinstall shellexec nowait skipifsilent runminimized
 
 [Code]
 var
@@ -96,20 +111,19 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
   if Running then
-    Result := 'アプリか共有が動いています。「共有」の画面で共有を止め、アプリの窓を閉じてから、もう一度行ってください。';
+    Result := CustomMessage('Busy');
 end;
 
 function InitializeUninstall: Boolean;
 begin
   Result := not Running;
   if not Result then
-    SuppressibleMsgBox('アプリか共有が動いています。「共有」の画面で共有を止め、アプリの窓を閉じてから、もう一度行ってください。',
+    SuppressibleMsgBox(CustomMessage('Busy'),
       mbError, MB_OK, IDOK);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usPostUninstall then
-    SuppressibleMsgBox('登録したデータは消していません。' + #13#10 + ExpandConstant('{localappdata}\labdata') + #13#10 +
-      '要らなくなったときは、このフォルダを消してください。', mbInformation, MB_OK, IDOK);
+    SuppressibleMsgBox(FmtMessage(CustomMessage('DataKept'), [ExpandConstant('{localappdata}\labdata')]), mbInformation, MB_OK, IDOK);
 end;

@@ -5,6 +5,7 @@
 HDDの読み取りは、この中でだけ使える。DBは、いつもの data/ を使う。
 """
 
+import ctypes
 import os
 import queue
 import subprocess
@@ -16,7 +17,15 @@ from pathlib import Path
 from filelock import lock
 
 ROOT = Path(__file__).resolve().parent.parent
-TITLE = "ラボのデータ管理システム"
+JAPANESE = os.name != "nt" or ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x11  # Windowsの表示の言語
+
+
+def say(ja: str, en: str) -> str:
+    """画面（Django）の外で出す知らせ。画面の言語とは別に、Windowsの言語に合わせる（決定021）。"""
+    return ja if JAPANESE else en
+
+
+TITLE = say("ラボのデータ管理システム", "Lab Data Catalog")
 CLOSE_SECONDS = 1.5  # Edgeがいない状態がこれだけ続いたら、窓が閉じたとみなす
 EDGE = [Path(os.environ.get(v, "C:/none")) / "Microsoft/Edge/Application/msedge.exe"
         for v in ("ProgramFiles(x86)", "ProgramFiles")]
@@ -129,7 +138,6 @@ def close_watcher(process, profile: Path):
 
 
 def main() -> int:
-    import ctypes
     import tkinter as tk
     from tkinter import filedialog, messagebox
 
@@ -141,12 +149,12 @@ def main() -> int:
     try:
         edge = next((p for p in EDGE if p.exists()), None)
         if edge is None:
-            messagebox.showerror(TITLE, "Microsoft Edgeが見つかりません。")
+            messagebox.showerror(TITLE, say("Microsoft Edgeが見つかりません。", "Microsoft Edge was not found."))
             return 1
         data = Path(os.environ.get("LABDATA_DATA_DIR") or ROOT / "data")
         held = lock(data / "desktop.lock")
         if held is None:
-            messagebox.showinfo(TITLE, "もう開いています。開いている窓を使ってください。")
+            messagebox.showinfo(TITLE, say("もう開いています。開いている窓を使ってください。", "The app is already open. Use the open window."))
             return 0
         prepare()
         from catalog import backup, local_scan
@@ -155,7 +163,7 @@ def main() -> int:
         backup.watch()
 
         def ask():
-            return filedialog.askdirectory(parent=root, mustexist=True, title="読み取るHDDかフォルダを選ぶ")
+            return filedialog.askdirectory(parent=root, mustexist=True, title=say("読み取るHDDかフォルダを選ぶ", "Choose the HDD or folder to read"))
 
         local_scan.picker = Picker(root, ask)
         server, url = start_server()
@@ -173,7 +181,7 @@ def main() -> int:
         return 0
     except Exception as error:
         # 中身にはファイル名が入ることがあるため、種類だけを出す
-        messagebox.showerror(TITLE, f"起動できませんでした（{type(error).__name__}）。")
+        messagebox.showerror(TITLE, say("起動できませんでした（{}）。", "Could not start ({}).").format(type(error).__name__))
         return 1
     finally:
         if held:

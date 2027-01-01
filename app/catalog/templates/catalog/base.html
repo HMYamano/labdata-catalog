@@ -1,37 +1,43 @@
+{% load i18n %}
 <!doctype html>
-<html lang="ja">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token }}">
-<title>{% block title %}{% endblock %} - ラボのデータ管理システム</title>
+<title>{% block title %}{% endblock %} {% translate "- ラボのデータ管理システム" %}</title>
 <link rel="icon" href="/static/catalog/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/catalog/style.css">
 <script type="module" src="/static/catalog/ui.js"></script>
 {% block script %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
-<a class="skip" href="#main">本文へ移動</a>
+<a class="skip" href="#main">{% translate "本文へ移動" %}</a>
 {% with here=request.resolver_match.url_name|default:"" %}
 <header>
-  <a class="brand" href="/"><img src="/static/catalog/icon.svg" alt="" width="26" height="26"><strong>ラボのデータ管理</strong></a>
+  <a class="brand" href="/"><img src="/static/catalog/icon.svg" alt="" width="26" height="26"><strong>{% translate "ラボのデータ管理" %}</strong></a>
   {% if user.is_authenticated %}
-  <nav aria-label="メニュー">
-    <a href="/"{% if here == "search" %} aria-current="page"{% endif %}>検索</a>
-    <a href="/browse"{% if here == "browse" %} aria-current="page"{% endif %}>フォルダで見る</a>
-    <a href="/hdds"{% if here == "hdds" or here == "hdd" %} aria-current="page"{% endif %}>HDD一覧</a>
-    {% if scan_allowed %}<a href="/hdds/new"{% if here == "hdd_new" %} aria-current="page"{% endif %}>HDDを登録</a>{% endif %}
+  <nav aria-label="{% translate 'メニュー' %}">
+    <a href="/"{% if here == "search" %} aria-current="page"{% endif %}>{% translate "検索" %}</a>
+    <a href="/browse"{% if here == "browse" %} aria-current="page"{% endif %}>{% translate "フォルダで見る" %}</a>
+    <a href="/hdds"{% if here == "hdds" or here == "hdd" %} aria-current="page"{% endif %}>{% translate "HDD一覧" %}</a>
+    {% if scan_allowed %}<a href="/hdds/new"{% if here == "hdd_new" %} aria-current="page"{% endif %}>{% translate "HDDを登録" %}</a>{% endif %}
     {% if user.is_operator %}
-    <a href="/users"{% if here == "users" or here == "handover" %} aria-current="page"{% endif %}>利用者</a>
-    <a href="/history"{% if here == "history" %} aria-current="page"{% endif %}>履歴</a>
-    <a href="/backup"{% if here == "backup" or here == "export" or here == "restore" %} aria-current="page"{% endif %}>保存</a>
-    {% if desktop %}<a href="/share"{% if here == "share" %} aria-current="page"{% endif %}>共有</a>{% endif %}
+    <a href="/users"{% if here == "users" or here == "handover" %} aria-current="page"{% endif %}>{% translate "利用者" %}</a>
+    <a href="/history"{% if here == "history" %} aria-current="page"{% endif %}>{% translate "履歴" %}</a>
+    <a href="/backup"{% if here == "backup" or here == "export" or here == "restore" %} aria-current="page"{% endif %}>{% translate "保存" %}</a>
+    {% if desktop %}<a href="/share"{% if here == "share" %} aria-current="page"{% endif %}>{% translate "共有" %}</a>{% endif %}
     {% endif %}
   </nav>
   <form method="post" action="/logout" class="account">{% csrf_token %}
-    <a href="/password" title="パスワードを変える">{{ user.display_name }}</a> <button>ログアウト</button>
+    <a href="/password" title="{% translate 'パスワードを変える' %}">{{ user.display_name }}</a> <button>{% translate "ログアウト" %}</button>
   </form>
   {% endif %}
+  {% get_available_languages as languages %}
+  <form method="post" action="/language" class="language">{% csrf_token %}
+    <input type="hidden" name="next" value="{% if request.method == "GET" %}{{ request.get_full_path }}{% else %}/{% endif %}">
+    {% for code, name in languages %}{% if code != LANGUAGE_CODE %}<button name="language" value="{{ code }}" lang="{{ code }}">{{ name }}</button>{% endif %}{% endfor %}
+  </form>
 </header>
 {% endwith %}
 <main id="main" tabindex="-1">

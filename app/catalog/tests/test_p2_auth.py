@@ -38,7 +38,7 @@ class LoginTest(AppTestCase):
     def test_T05_only_known_urls_are_public(self):
         public = {p.name for p in get_resolver().url_patterns if not getattr(p.callback, "login_required", True)}
         # setup と restore は、利用者がまだいないときだけ開ける（test_p10_share.py、test_v1_backup.py）
-        self.assertEqual(public, {"login", "static", "setup", "restore"})
+        self.assertEqual(public, {"login", "language", "static", "setup", "restore"})
 
     def test_T05_stopped_user_cannot_login(self):
         User.objects.filter(pk=self.bob.pk).update(is_active=False)

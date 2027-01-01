@@ -1,11 +1,12 @@
 {% extends "catalog/base.html" %}
-{% block title %}履歴{% endblock %}
-{% block heading %}操作の履歴{% endblock %}
-{% block lead %}誰が、いつ、何を変えたかの記録です。ファイル名と検索した言葉は記録していません。{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "履歴" %}{% endblock %}
+{% block heading %}{% translate "操作の履歴" %}{% endblock %}
+{% block lead %}{% translate "誰が、いつ、何を変えたかの記録です。ファイル名と検索した言葉は記録していません。" %}{% endblock %}
 {% block content %}
 {% if entries %}
 <div class="card table">{% include "catalog/_history.html" %}</div>
-<p class="actions">{% if newer is not None %}<a class="button" href="/history?from={{ newer|stringformat:"d" }}">新しいほうへ</a>{% endif %}
-  {% if older %}<a class="button" href="/history?from={{ older|stringformat:"d" }}">古いほうへ</a>{% endif %}</p>
-{% else %}<p class="card">記録はありません。</p>{% endif %}
+<p class="actions">{% if newer is not None %}<a class="button" href="/history?from={{ newer|stringformat:"d" }}">{% translate "新しいほうへ" %}</a>{% endif %}
+  {% if older %}<a class="button" href="/history?from={{ older|stringformat:"d" }}">{% translate "古いほうへ" %}</a>{% endif %}</p>
+{% else %}<p class="card">{% translate "記録はありません。" %}</p>{% endif %}
 {% endblock %}

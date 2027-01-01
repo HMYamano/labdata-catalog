@@ -6,6 +6,7 @@ from django.contrib.auth.middleware import LoginRequiredMiddleware
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.utils import timezone
+from django.utils.translation import gettext as tr
 
 CSP = "; ".join([
     "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'", "connect-src 'self'",
@@ -55,11 +56,11 @@ class LoginRequired(LoginRequiredMiddleware):
             return denied
         if request.user.must_change_password and request.resolver_match.url_name not in ("password", "logout"):
             if request.path.startswith("/api/"):
-                return JsonResponse({"error": "先に、仮パスワードを変更してください。"}, status=403)
+                return JsonResponse({"error": tr("先に、仮パスワードを変更してください。")}, status=403)
             return redirect("password")
         return None
 
     def handle_no_permission(self, request, view_func):
         if request.path.startswith("/api/"):
-            return JsonResponse({"error": "ログインが必要です。"}, status=401)
+            return JsonResponse({"error": tr("ログインが必要です。")}, status=401)
         return super().handle_no_permission(request, view_func)

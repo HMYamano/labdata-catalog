@@ -1,5 +1,7 @@
 // P6：フォルダの読み取り。通信はしない。HDDには書き込まない。
 
+import { t } from './words.js';
+
 export const MAX_DEPTH = 64; // リンクの循環への備え
 const PROBE_INTERVAL_MS = 500;
 
@@ -12,15 +14,15 @@ const EXCLUDED = new Set([
 export const isExcluded = (name) => EXCLUDED.has(name.toLowerCase());
 
 const REASONS = {
-  NoModificationAllowedError: '権限がない可能性があります',
-  NotAllowedError: '権限がない可能性があります',
-  NotFoundError: '見つかりません。パスが長すぎるか、途中で消えた可能性があります',
-  NotReadableError: '読み取りに失敗しました',
-  InvalidName: '名前に、正しくない文字が入っています',
-  DepthLimit: MAX_DEPTH + '階層より深いため、読みませんでした',
+  NoModificationAllowedError: t('権限がない可能性があります'),
+  NotAllowedError: t('権限がない可能性があります'),
+  NotFoundError: t('見つかりません。パスが長すぎるか、途中で消えた可能性があります'),
+  NotReadableError: t('読み取りに失敗しました'),
+  InvalidName: t('名前に、正しくない文字が入っています'),
+  DepthLimit: t('{0}階層より深いため、読みませんでした', MAX_DEPTH),
 };
 
-export const explainError = (name) => REASONS[name] || '読めませんでした（' + name + '）';
+export const explainError = (name) => REASONS[name] || t('読めませんでした（{0}）', name);
 
 const errorName = (err) => {
   const name = err && err.name ? String(err.name) : '';
@@ -85,8 +87,8 @@ export async function scanFolder(root, { shouldStop = () => false, onProgress = 
   return r;
 }
 
-const NOT_LIST = 'スキャナーで作った一覧ではありません。「HDD一覧-」で始まるファイルを選んでください。';
-const BROKEN_LIST = '一覧ファイルが最後まで保存されていないか、壊れています。もう一度読み取ってください。';
+const NOT_LIST = t('スキャナーで作った一覧ではありません。「HDD一覧-」で始まるファイルを選んでください。');
+const BROKEN_LIST = t('一覧ファイルが最後まで保存されていないか、壊れています。もう一度読み取ってください。');
 
 // スキャナー（scanner/labdata_scan.py）が作った一覧ファイルを読む。結果の形は scanFolder と同じ
 export async function parseList(file, { shouldStop = () => false, onProgress = () => {} } = {}) {

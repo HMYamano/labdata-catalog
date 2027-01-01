@@ -5,6 +5,7 @@ from functools import wraps
 
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, JsonResponse
+from django.utils.translation import gettext as tr
 from django.views.decorators.http import require_POST
 
 from . import browse as browse_module
@@ -23,15 +24,15 @@ def json_api(view):
         except (ValueError, RecursionError):
             body = None
         if not isinstance(body, dict):
-            return JsonResponse({"error": "要求の形式が正しくありません。"}, status=400)
+            return JsonResponse({"error": tr("要求の形式が正しくありません。")}, status=400)
         try:
             return JsonResponse(view(request, body, *args, **kwargs))
         except ingest.Refused as e:
             return JsonResponse({"error": str(e)}, status=e.status)
         except PermissionDenied:
-            return JsonResponse({"error": "このHDDを変更する権限がありません。"}, status=403)
+            return JsonResponse({"error": tr("このHDDを変更する権限がありません。")}, status=403)
         except Http404:
-            return JsonResponse({"error": "見つかりません。"}, status=404)
+            return JsonResponse({"error": tr("見つかりません。")}, status=404)
 
     return wrapper
 
@@ -50,7 +51,7 @@ def search(request, body):
           and (owner is None or type(owner) is int)
           and type(offset) is int and 0 <= offset <= search_module.MAX_OFFSET)
     if not ok:
-        raise ingest.Refused("検索の条件が正しくありません。", 400)
+        raise ingest.Refused(tr("検索の条件が正しくありません。"), 400)
     q, hdd, hdd_name = texts
     return search_module.search(request.user, q, hdd=hdd, hdd_name=hdd_name, owner=owner, offset=offset, backup=backup)
 
@@ -62,7 +63,7 @@ def browse(request, body):
     ok = (_good_text(hdd) and _good_text(path, ingest.MAX_PATH) and (scope is None or type(scope) is int)
           and type(offset) is int and 0 <= offset <= browse_module.MAX_OFFSET)
     if not ok:
-        raise ingest.Refused("フォルダの指定が正しくありません。", 400)
+        raise ingest.Refused(tr("フォルダの指定が正しくありません。"), 400)
     return browse_module.browse(request.user, hdd, scope, path, offset)
 
 

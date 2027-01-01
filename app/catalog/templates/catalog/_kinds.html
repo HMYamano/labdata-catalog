@@ -1,2 +1,2 @@
-<table class="info"><thead><tr><th>区分</th><th>HDD</th><th>ファイル</th></tr></thead>
-<tbody>{% for label, hdds, files in kinds %}<tr><th>{{ label }}</th><td class="num">{{ hdds }}台</td><td class="num">{{ files }}件</td></tr>{% endfor %}</tbody></table>
+{% load i18n %}<table class="info"><thead><tr><th>{% translate "区分" %}</th><th>HDD</th><th>{% translate "ファイル" %}</th></tr></thead>
+<tbody>{% for label, hdds, files in kinds %}<tr><th>{{ label }}</th><td class="num">{% blocktranslate %}{{ hdds }}台{% endblocktranslate %}</td><td class="num">{% blocktranslate %}{{ files }}件{% endblocktranslate %}</td></tr>{% endfor %}</tbody></table>

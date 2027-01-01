@@ -9,13 +9,15 @@ from django.core.exceptions import ValidationError
 from django.http import Http404, StreamingHttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as tr
+from django.utils.translation import gettext_lazy as tr_lazy
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods
 
-from . import access, accounts, backup, export, history, share
+from . import access, accounts, backup, export, history, share, words
 from .models import Hdd, User
 
-LOCKED_MESSAGE = "失敗が続いたため、15分間止めています。時間をおいて、もう一度試してください。"
+LOCKED_MESSAGE = tr_lazy("失敗が続いたため、15分間止めています。時間をおいて、もう一度試してください。")
 
 
 def password_error(request) -> str:
@@ -24,7 +26,7 @@ def password_error(request) -> str:
         user = accounts.check_password(request, request.user.username, request.POST.get("password", ""))
     except accounts.Locked:
         return LOCKED_MESSAGE
-    return "" if user == request.user else "あなたのパスワードが違います。"
+    return "" if user == request.user else tr("あなたのパスワードが違います。")
 
 
 @login_not_required
@@ -39,7 +41,7 @@ def setup_page(request):
         password = request.POST.get("password", "")
         try:
             if password != request.POST.get("again", ""):
-                raise ValidationError("2つのパスワードが違います。")
+                raise ValidationError(tr("2つのパスワードが違います。"))
             if known:  # 復元したカタログ。利用者はいるが、パスワードは保存されていない
                 user = accounts.claim_operator(request.POST.get("operator", ""), password)
             else:
@@ -73,9 +75,9 @@ def export_page(request):
     if request.method == "POST":
         kind = request.POST.get("kind")
         if kind not in ("csv", "jsonl"):
-            error = "書き出す形式を選んでください。"
+            error = tr("書き出す形式を選んでください。")
         elif request.POST.get("understood") != "yes":
-            error = "暗号化されないことを確かめて、印を付けてください。"
+            error = tr("暗号化されないことを確かめて、印を付けてください。")
         else:
             error = password_error(request)
         if not error:
@@ -123,7 +125,7 @@ def backup_page(request):
                 error = str(e)
     config, status = backup.config(), backup.status()
     return render(request, "catalog/backup.html", {
-        "error": error, "secret": secret, "config": config, "status": status, "problems": backup.problems(),
+        "error": error, "last_error": words.show(status.get("error", "")), "secret": secret, "config": config, "status": status, "problems": backup.problems(),
         "last": datetime.fromisoformat(status["last_success"]) if status.get("last_success") else None,
         "tried": datetime.fromisoformat(status["last_try"]) if status.get("last_try") else None,
         "same_drive": backup.same_drive(), "kinds": _with_names(status.get("kinds"))})
@@ -150,13 +152,13 @@ def restore_page(request):
                 if action == "check":
                     file = request.FILES.get("file")
                     if file is None:
-                        raise backup.BackupError("保存ファイルを選んでください。")
+                        raise backup.BackupError(tr("保存ファイルを選んでください。"))
                     backup.restore(file, file.size, request.POST.get("recovery", ""))
                 elif action == "discard":
                     backup.discard()
                 elif action == "switch":
                     if not share.stop():
-                        raise backup.BackupError("共有を止められませんでした。先に、共有を止めてください。")
+                        raise backup.BackupError(tr("共有を止められませんでした。先に、共有を止めてください。"))
                     backup.switch()
                     return render(request, "catalog/restored.html")
                 else:
@@ -177,7 +179,7 @@ def _share_action(request, config: dict) -> None:
     action = request.POST.get("action")
     if action == "stop":  # 急ぐことがあるため、止めるときはパスワードを求めない
         if not share.stop():
-            raise share.ShareError("共有を止められませんでした。もう一度押すか、パソコンを再起動してください。")
+            raise share.ShareError(tr("共有を止められませんでした。もう一度押すか、パソコンを再起動してください。"))
     else:
         error = password_error(request)
         if error:
@@ -185,15 +187,15 @@ def _share_action(request, config: dict) -> None:
         if action == "start":
             share.start()
         elif share.running():
-            raise share.ShareError("共有中は変えられません。先に共有を止めてください。")
+            raise share.ShareError(tr("共有中は変えられません。先に共有を止めてください。"))
         elif action == "config":
             share.save(share.parse(**{k: request.POST.get(k, "") for k in ("host", "address", "port", "allow")}))
         elif action == "certificate":
             files = [request.FILES.get(k) for k in ("cert", "key")]
             if not config:
-                raise share.ShareError("先に、名前とアドレスを保存してください。")
+                raise share.ShareError(tr("先に、名前とアドレスを保存してください。"))
             if not all(files) or any(f.size > 1_000_000 for f in files):
-                raise share.ShareError("証明書と秘密鍵のファイルを、両方選んでください。")
+                raise share.ShareError(tr("証明書と秘密鍵のファイルを、両方選んでください。"))
             share.save_certificate(config["host"], *(f.read() for f in files))
         else:
             raise Http404
