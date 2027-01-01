@@ -1,0 +1,32 @@
+{% extends "catalog/base.html" %}
+{% block title %}フォルダで見る{% endblock %}
+{% block heading %}フォルダで見る{% endblock %}
+{% block lead %}HDDを選ぶと、登録したときのフォルダとファイルの名前が見られます。HDDをつなぐ必要はありません。{% endblock %}
+{% block script %}<script type="module" src="/static/catalog/browse.js"></script>{% endblock %}
+{% block content %}
+{% if hdds %}
+<div class="browse" data-start="{{ start }}">
+  <section class="card" aria-label="HDD">
+    <input id="narrow" type="search" autocomplete="off" aria-label="HDDを絞り込む" placeholder="HDD名、ID、担当者">
+    <ul id="drives">
+      {% for h in hdds %}<li><button type="button" data-hdd="{{ h.code }}" data-find="{{ h.find }}">
+        <strong>{{ h.name }}</strong>{% if h.status != "available" or h.kind != "normal" %} {% include "catalog/_status.html" %}{% endif %}
+        <span class="meta"><span class="code">{{ h.code }}</span>　{{ h.owner.display_name }}</span></button></li>{% endfor %}
+    </ul>
+    <p id="no-drive" class="note" hidden>当てはまるHDDはありません。</p>
+  </section>
+  <section class="card" aria-label="フォルダの中">
+    <div id="opened" hidden>
+      <div class="heading"><h2 id="drive-name"></h2><a id="drive-link" class="button small">このHDDの場所と貸出を見る</a></div>
+      <nav id="crumbs" aria-label="今いるフォルダ"></nav>
+    </div>
+    <p id="status" class="note" role="status">左のHDDを選んでください。</p>
+    <table id="items" class="stack" hidden>
+      <thead><tr><th>名前</th><th>大きさ</th><th>更新日時</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="actions"><button id="more" type="button" hidden>さらに表示</button></p>
+  </section>
+</div>
+{% else %}<p class="card">一覧を登録したHDDは、まだありません。</p>{% endif %}
+{% endblock %}

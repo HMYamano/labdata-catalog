@@ -18,6 +18,7 @@
 | 決定015 | 管理する人は、ほかの人のHDDを代わりに登録できる。履歴に残る |
 | 決定016 | 保存ファイルはage形式（pyrage）で暗号化する。暗号化しない保存はしない |
 | 決定018 | 画面は、検索欄を中心にする。外部の書体や部品を使わない |
+| 決定020 | 「フォルダで見る」。検索せずに、HDDの中のフォルダをたどる。権限は検索と同じ所で確かめ、フォルダ名をURLに残さない |
 
 「T」と2桁の番号は受入試験、「P」「V」「C」と番号は作業の区切りを指します。
 
@@ -29,6 +30,7 @@
 | `app/share_server.py` | 共有用のサーバー |
 | `app/catalog/access.py` | 権限の確認 |
 | `app/catalog/search.py` | 検索 |
+| `app/catalog/browse.py` | フォルダで見る |
 | `app/catalog/ingest.py` | 一覧の受け取り、前回との比較、反映 |
 | `app/catalog/backup.py`、`catalogfile.py` | 暗号化した保存と復元 |
 | `scanner/labdata_scan.py` | HDDのファイル一覧を作る |

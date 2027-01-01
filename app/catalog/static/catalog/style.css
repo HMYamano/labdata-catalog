@@ -142,6 +142,23 @@ table.history td:last-child { min-width: 14rem; }
 .tips { color: var(--muted); display: grid; gap: 0.35rem; margin: 2.5rem auto; max-width: 42rem; }
 kbd { font: 0.85em Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0.05rem 0.4rem; background: var(--card); }
 
+/* ---------------------------------------- フォルダで見る */
+.browse { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 3fr); gap: 1rem; align-items: start; }
+.browse > .card { margin: 0; min-width: 0; }
+#narrow { width: 100%; }
+#drives { list-style: none; margin: 0.75rem 0 0; padding: 0; max-height: 65vh; overflow-y: auto; }
+#drives button { width: 100%; text-align: left; font-weight: 400; border-color: transparent; overflow-wrap: anywhere; }
+#drives button[aria-current] { background: var(--accent-soft); color: var(--accent-strong); }
+#drives .meta { display: block; }
+#drives button:focus-visible, #items button.folder:focus-visible { outline-offset: -3px; }
+#opened h2 { margin: 0; overflow-wrap: anywhere; }
+#crumbs { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; margin: 0.75rem 0; overflow-wrap: anywhere; }
+#crumbs > * { min-width: 0; }
+button.link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 400; text-decoration: underline; text-align: left; overflow-wrap: anywhere; }
+button.folder { border: 0; background: none; padding: 0.1rem 0.3rem; color: var(--accent); text-align: left; overflow-wrap: anywhere; }
+button.folder::before { content: ""; display: inline-block; width: 1.05em; height: 0.75em; margin-right: 0.55em; border-radius: 2px 4px 3px 3px; background: currentcolor; opacity: 0.75; }
+#items td { padding-block: 0.4rem; vertical-align: middle; }
+
 /* ---------------------------------------- 狭い画面：表を1件ずつのまとまりにする */
 @media (max-width: 760px) {
   header { flex-wrap: wrap; padding: 0.5rem 0.9rem; }
@@ -156,6 +173,8 @@ kbd { font: 0.85em Consolas, monospace; border: 1px solid var(--line); border-bo
   table.stack td, #results.stack td { display: block; width: auto; border: 0; padding: 0.12rem 0.5rem; text-align: left; white-space: normal; }
   table.stack td[data-label]::before { content: attr(data-label) "："; color: var(--muted); font-size: 0.87rem; }
   table.stack td:empty { display: none; }
+  .browse { grid-template-columns: minmax(0, 1fr); }
+  #drives { max-height: 14rem; }
   .filters, .filters label, .filters input, .filters select { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {

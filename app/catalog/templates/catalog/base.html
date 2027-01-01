@@ -18,6 +18,7 @@
   {% if user.is_authenticated %}
   <nav aria-label="メニュー">
     <a href="/"{% if here == "search" %} aria-current="page"{% endif %}>検索</a>
+    <a href="/browse"{% if here == "browse" %} aria-current="page"{% endif %}>フォルダで見る</a>
     <a href="/hdds"{% if here == "hdds" or here == "hdd" %} aria-current="page"{% endif %}>HDD一覧</a>
     {% if scan_allowed %}<a href="/hdds/new"{% if here == "hdd_new" %} aria-current="page"{% endif %}>HDDを登録</a>{% endif %}
     {% if user.is_operator %}

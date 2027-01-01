@@ -31,6 +31,8 @@ MUTANTS = [  # (何を壊すか, catalogの中のファイル, 元, 壊した後
     ("公開設定を見ない", "access.py", "Q(visibility=Scope.EVERYONE) | Q(hdd__owner=user if user.is_authenticated else None),", "",
      server("test_v1_search", "test_v1_export")),
     ("Web版でも代理登録できる", "access.py", "(settings.DESKTOP and user.is_operator)", "user.is_operator", server("test_v1_custody")),
+    ("フォルダで見るとき、公開設定を見ない", "browse.py", "access.visible_scopes(user).filter(hdd=hdd)",
+     "hdd.scopes.filter(current_scan__isnull=False)", server("test_browse")),
     ("運用担当者だけの画面を全員に見せる", "access.py", "user.is_active and user.is_operator):", "user.is_active):",
      server("test_v1_export", "test_p2_auth")),
     ("一致率ちょうど50%を止める", "ingest.py", "same_size * 2 >= known", "same_size * 2 > known", server("test_p8_rescan")),

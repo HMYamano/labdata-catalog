@@ -1,4 +1,4 @@
-最初の公開版（ベータ版）です。使い方は [公開ページ](https://hmyamano.github.io/labdata-catalog/) を見てください。
+ベータ版です。この版で「フォルダで見る」を加えました。HDDを選び、検索せずにフォルダをたどって、ファイルの名前を見られます。使い方は [公開ページ](https://hmyamano.github.io/labdata-catalog/) を見てください。
 
 - `labdata-setup-….exe` が、Windows 11（64ビット）用のインストーラーです。
 - 署名をまだ付けていないため、Windowsの警告が出ます。`SHA256SUMS.txt` の値と照らし合わせて、正しいファイルか確かめられます。

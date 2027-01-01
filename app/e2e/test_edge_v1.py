@@ -130,6 +130,52 @@ class ActionTest(V1Base):
         self.assertEqual(e.js(count), before)
 
 
+class BrowseTest(V1Base):
+    def opened(self, *names):
+        """今いるフォルダが、この並びになるまで待つ。"""
+        want = json.dumps(["最初のフォルダ", *names], ensure_ascii=False, separators=(",", ":"))
+        self.edge.wait(f"JSON.stringify([...document.querySelectorAll('#crumbs > :not(#up, .meta)')].map((e) => e.textContent)) === {json.dumps(want)}"
+                       " && document.getElementById('status').textContent !== '読み込んでいます。'")
+
+    def items(self):
+        return self.edge.js("return [...document.querySelectorAll('#items tbody tr')].map((r) => r.querySelector('.folder, .file, .path').textContent)")
+
+    def folder(self, name):
+        self.edge.js(f"[...document.querySelectorAll('button.folder')].find((b) => b.textContent === {json.dumps(name)}).click()")
+
+    def test_D020_walk_through_folders_without_searching(self):
+        e = self.edge
+        self.go("/browse")
+        self.assertIn("左のHDDを選んでください", e.text("#status"))
+        e.fill("#narrow", "撮像 運用")
+        self.assertEqual(e.js("return [...document.querySelectorAll('#drives li')].filter((x) => !x.hidden).length"), 1)
+        e.click(f"#drives [data-hdd='{self.codes['normal']}']")
+        self.opened()
+        self.assertEqual(self.items(), ["2026-11"])
+        self.assertEqual(e.js("return document.activeElement.textContent"), "2026-11")  # 続けてEnterで開ける
+        self.folder("2026-11")
+        self.opened("2026-11")
+        self.assertEqual(self.items(), ["JO15", "権限なし"])
+        self.folder("JO15")
+        self.opened("2026-11", "JO15")
+        self.assertEqual((len(self.items()), self.items()[2]), (39, "run03.tif"))
+        self.assertIn("ファイル 39件", e.text("#status"))
+        e.js("history.back()")  # ブラウザの「戻る」でも、1つ前のフォルダへ
+        self.opened("2026-11")
+        e.click("#up")
+        self.opened()
+        self.assertEqual(e.js("return [location.pathname + location.search + location.hash, history.state]"), ["/browse", 4])
+
+    def test_D020_opens_from_the_page_of_the_hdd(self):
+        e = self.edge
+        self.go(f"/hdds/{self.codes['loaned']}")
+        e.submit("main a[href^='/browse']")
+        self.opened()
+        self.assertEqual(self.items(), ["解析"])
+        e.submit("#drive-link")
+        self.assertEqual(e.text(".label").strip(), self.codes["loaned"])
+
+
 class LookBase(V1Base):
     def look(self, look, width, scheme):
         e = self.edge
@@ -138,7 +184,8 @@ class LookBase(V1Base):
         pages = {"search": "/", "hdds": "/hdds", "hdd": f"/hdds/{c['normal']}", "hdd-loaned": f"/hdds/{c['loaned']}",
                  "hdd-missing": f"/hdds/{c['missing']}", "hdd-new": "/hdds/new", "hdd-edit": f"/hdds/{c['normal']}/edit",
                  "scan": f"/hdds/{c['normal']}/scan", "users": "/users", "handover": f"/users/{c['leaver']}/handover",
-                 "history": "/history", "password": "/password", "backup": "/backup", "export": "/export", "login": "/login", "missing-page": "/nothing"}
+                 "history": "/history", "password": "/password", "backup": "/backup", "export": "/export", "login": "/login", "missing-page": "/nothing",
+                 "browse": f"/browse?hdd={c['loaned']}"}
         self.addCleanup(e.call, "Emulation.clearDeviceMetricsOverride")
         self.addCleanup(e.call, "Emulation.setEmulatedMedia", features=[])
         bad = {}
@@ -148,6 +195,11 @@ class LookBase(V1Base):
             self.go(path)
             if name == "search":
                 self.search("run/fig1" if width < 1000 else "run0")
+            if name == "browse":
+                for part in ("解析", "run03"):
+                    e.wait("document.querySelector('button.folder') !== null")
+                    e.js(f"[...document.querySelectorAll('button.folder')].find((b) => b.textContent === '{part}').click()")
+                    e.wait(f"document.querySelector('#crumbs strong').textContent === '{part}'")
             found = e.js(LAYOUT)
             if found["wide"] > 0 or found["cut"]:
                 bad[name] = found

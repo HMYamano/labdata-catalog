@@ -16,7 +16,7 @@ from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import access, accounts, custody, history, ids, ingest
+from . import access, accounts, browse, custody, history, ids, ingest
 from .admin_views import LOCKED_MESSAGE, password_error
 from .models import Hdd, User
 from .text import normalize
@@ -114,6 +114,15 @@ def password_page(request):
 @require_GET
 def search_page(request):
     return render(request, "catalog/search.html", {"owners": access.visible_owners(request.user)})
+
+
+@require_GET
+def browse_page(request):
+    hdds = sorted(browse.hdds(request.user), key=lambda h: h.status == Hdd.RETIRED)  # 退役は最後に出す
+    for h in hdds:
+        h.find = normalize(f"{h.name} {h.code} {h.owner.display_name}")
+    start = request.GET.get("hdd", "")
+    return render(request, "catalog/browse.html", {"hdds": hdds, "start": start if any(h.code == start for h in hdds) else ""})
 
 
 def _with_loans(hdds) -> list:

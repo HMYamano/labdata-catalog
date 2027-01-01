@@ -65,8 +65,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-bottom: 1
       <div class="top"><img src="icon.svg" alt="" width="36" height="36">ラボのデータ管理</div>
       <h1>あのデータ、どのHDDに入れた？</h1>
       <p>棚にしまったHDDの中身を、つながずに検索できます。見つかったファイルごとに、HDDのID、担当者、置き場所が出ます。</p>
-      <a class="get" href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.2/labdata-setup-1.0.0-beta.2.exe">Windows用をダウンロード</a>
-      <p class="small">無料、Windows 11（64ビット）用。版 1.0.0-beta.2（ベータ版）<br><a href="#install">入れ方</a>と、<a href="#beta">まだ確かめていないこと</a>を先に読んでください。</p>
+      <a class="get" href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.3/labdata-setup-1.0.0-beta.3.exe">Windows用をダウンロード</a>
+      <p class="small">無料、Windows 11（64ビット）用。版 1.0.0-beta.3（ベータ版）<br><a href="#install">入れ方</a>と、<a href="#beta">まだ確かめていないこと</a>を先に読んでください。</p>
     </div>
     <img class="view" src="search.png" width="1185" height="1435" alt="検索の画面。run0 と入れると、ファイル名と、入っているHDD、担当者、置き場所が並ぶ">
   </div>
@@ -85,15 +85,15 @@ footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-bottom: 1
     <h2>入れ方</h2>
     <p>必要なもの：Windows 11（64ビット）と、Microsoft Edge。管理者の権限は要りません。</p>
     <ol>
-      <li>上の「Windows用をダウンロード」を押し、<code>labdata-setup-1.0.0-beta.2.exe</code> を開きます。</li>
+      <li>上の「Windows用をダウンロード」を押し、<code>labdata-setup-1.0.0-beta.3.exe</code> を開きます。</li>
       <li>画面の案内に沿って進めると、スタートメニューに「ラボのデータ管理」ができます。</li>
       <li>アプリを開き、管理する人のログイン名、表示名、パスワード（10文字以上）を決めます。検索の画面が出たら完了です。</li>
     </ol>
     <div class="warn">
       <h3>Windowsの警告が出ます</h3>
       <p>このインストーラーには、作った人を証明する署名をまだ付けていません。そのため「WindowsによってPCが保護されました」と出ることがあります。</p>
-      <p>続ける前に、正しいファイルかを確かめられます。PowerShellで次を実行し、<a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.2">配布のページ</a>の <code>SHA256SUMS.txt</code> と同じ値かを見ます。</p>
-      <pre>Get-FileHash "$HOME\Downloads\labdata-setup-1.0.0-beta.2.exe"</pre>
+      <p>続ける前に、正しいファイルかを確かめられます。PowerShellで次を実行し、<a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.3">配布のページ</a>の <code>SHA256SUMS.txt</code> と同じ値かを見ます。</p>
+      <pre>Get-FileHash "$HOME\Downloads\labdata-setup-1.0.0-beta.3.exe"</pre>
       <p>値が同じなら、「詳細情報」→「実行」で進みます。違うときは、開かずに消してください。職場や学校のパソコンでは、先に管理者に確かめてください。</p>
     </div>
   </div>
@@ -122,6 +122,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-bottom: 1
         <p>HDDの画面では、貸出、返却、「見当たらない」を記録できます。次に探す人には、今持っている人が見えます。</p>
       </div>
       <img src="lend.png" width="1200" height="900" alt="HDDの画面。持っている人、貸した日、返却予定と、返却を記録するボタンがある" loading="lazy">
+    </div>
+    <div class="row">
+      <div>
+        <h3>フォルダで見る</h3>
+        <p>ファイル名を思い出せないときは、HDDを選んで、フォルダを1つずつ開いて見られます。HDDをつなぐ必要はありません。</p>
+        <p>見られるのは、登録したときのファイルの名前、大きさ、更新日時です。</p>
+      </div>
+      <img src="browse.png" width="1200" height="900" alt="フォルダで見る画面。左にHDDの一覧、右にフォルダの中のファイルが並ぶ" loading="lazy">
     </div>
     <div class="row">
       <div>

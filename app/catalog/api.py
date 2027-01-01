@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, JsonResponse
 from django.views.decorators.http import require_POST
 
+from . import browse as browse_module
 from . import ingest
 from . import search as search_module
 
@@ -35,8 +36,8 @@ def json_api(view):
     return wrapper
 
 
-def _good_text(t) -> bool:
-    if not isinstance(t, str) or len(t) > MAX_QUERY or "\x00" in t:
+def _good_text(t, limit=MAX_QUERY) -> bool:
+    if not isinstance(t, str) or len(t) > limit or "\x00" in t:
         return False
     return not any("\ud800" <= c <= "\udfff" for c in t)  # 対になっていないサロゲート（壊れた文字）
 
@@ -52,6 +53,17 @@ def search(request, body):
         raise ingest.Refused("検索の条件が正しくありません。", 400)
     q, hdd, hdd_name = texts
     return search_module.search(request.user, q, hdd=hdd, hdd_name=hdd_name, owner=owner, offset=offset, backup=backup)
+
+
+@json_api
+def browse(request, body):
+    """フォルダの名前は、検索語と同じく本文で受け取る。"""
+    hdd, scope, path, offset = body.get("hdd"), body.get("scope"), body.get("path", ""), body.get("offset", 0)
+    ok = (_good_text(hdd) and _good_text(path, ingest.MAX_PATH) and (scope is None or type(scope) is int)
+          and type(offset) is int and 0 <= offset <= browse_module.MAX_OFFSET)
+    if not ok:
+        raise ingest.Refused("フォルダの指定が正しくありません。", 400)
+    return browse_module.browse(request.user, hdd, scope, path, offset)
 
 
 @json_api
