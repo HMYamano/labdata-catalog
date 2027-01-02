@@ -34,23 +34,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked python -B tools/make_mac_app.py
       - name: 配る形から入れて、開き、終わらせる
-        run: |
-          hdiutil attach generated/mac/labdata-*.dmg -nobrowse -mountpoint "$RUNNER_TEMP/image"
-          ditto "$RUNNER_TEMP/image/Lab Data Catalog.app" "/Applications/Lab Data Catalog.app"
-          hdiutil detach "$RUNNER_TEMP/image"
-          open "/Applications/Lab Data Catalog.app"
-          sleep 25
-          mkdir -p generated/mac-look
-          screencapture -x generated/mac-look/opened.png || true
-          pid=$(pgrep -f "Lab Data Catalog.app/Contents/MacOS/labdata")
-          lsof -nP -a -p "$pid" -iTCP -sTCP:LISTEN | tee generated/mac-look/listening.txt
-          grep -q "127.0.0.1" generated/mac-look/listening.txt
-          test -f "$HOME/Library/Application Support/labdata/labdata.sqlite3"
-          test "$(stat -f %Lp "$HOME/Library/Application Support/labdata/secret_key")" = 600
-          pgrep -f "Application Support/labdata/edge" > /dev/null
-          kill "$pid"
-          codesign --verify --deep --strict "/Applications/Lab Data Catalog.app"
-          (cd generated/mac && shasum -a 256 labdata-*.dmg | tee SHA256SUMS-mac.txt)
+        run: bash packaging/mac/try.sh
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

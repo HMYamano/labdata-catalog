@@ -140,12 +140,12 @@ def main() -> int:
     folder = Path(os.environ["LABDATA_DATA_DIR"]) / "share"
     if sys.stdout is None or sys.stderr is None:
         sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
-    from filelock import lock
+    from filelock import lock, patiently
 
     def report(**status):
         partial = folder / "status.writing"
         partial.write_text(json.dumps(status, ensure_ascii=False), encoding="utf-8")
-        os.replace(partial, folder / "status.json")
+        patiently(lambda: os.replace(partial, folder / "status.json"))
 
     held = None
     for _ in range(20):  # 画面が「共有中か」を確かめている一瞬と、重なることがある

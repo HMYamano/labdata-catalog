@@ -93,7 +93,7 @@ class Edge:
             message = self._receive()
             if message.get("id") == self.last_id:
                 if "error" in message:
-                    raise AssertionError(f"{method}: {message['error']}")
+                    raise AssertionError(f"{method}: {message['error']} {message.get('message', '')}")
                 return message["result"]
             self.events.append(message)
 

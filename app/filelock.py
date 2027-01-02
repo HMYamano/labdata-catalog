@@ -1,7 +1,10 @@
 """二重の起動を防ぐための、ファイルの鍵。動いている間だけ有効で、異常終了しても残らない。"""
 
 import os
+import time
 from pathlib import Path
+
+TRIES = 20
 
 if os.name == "nt":
     import msvcrt
@@ -26,3 +29,13 @@ def lock(path: Path):
         f.close()
         return None
     return f
+
+
+def patiently(action) -> None:
+    """書いた直後のファイルは、ウイルス対策などが一瞬つかむことがある。少し待って、やり直す。"""
+    for _ in range(TRIES):
+        try:
+            return action()
+        except PermissionError:
+            time.sleep(0.1)
+    action()

@@ -57,9 +57,20 @@ class Firefox(Edge):
         # 試験用の証明書を、このブラウザの中だけで受け入れる。Windowsの設定は変えない
         made = self.call("session.new", capabilities={"alwaysMatch": {"acceptInsecureCerts": True}})
         self.version = made["capabilities"]["browserVersion"]
-        self.context = self.call("browsingContext.getTree")["contexts"][0]["context"]
+        self.context = self.wait_for(self.tab, "Firefoxのタブ")
         self.call("session.subscribe", events=["network.beforeRequestSent", "log.entryAdded"])
         self.call("script.addPreloadScript", functionDeclaration=WATCH)
+
+    def tab(self):
+        """使えるタブ。起動の途中では、まだないか、番号が決まっていない。"""
+        for found in self.call("browsingContext.getTree")["contexts"]:
+            if found.get("context") and found.get("url") == "about:blank":
+                try:
+                    self.call("browsingContext.navigate", context=found["context"], url="about:blank", wait="complete")
+                except AssertionError:
+                    return None
+                return found["context"]
+        return None
 
     def js(self, code: str):
         r = self.call("script.evaluate", expression=f"(async () => {{ {code} }})().then((v) => JSON.stringify(v))",

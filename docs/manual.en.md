@@ -28,6 +28,14 @@ Data is stored in `C:\Users\（利用者名）\AppData\Local\labdata`, where （
 
 **To remove the app**: stop sharing and close the app. In Windows, open Settings → Apps → Installed apps, and choose Uninstall from the "…" menu of Lab Data Catalog. Delete the data folder above yourself only if you no longer need the data.
 
+**On a Mac (trial version)**: you need a Mac with Apple silicon, and Google Chrome or Microsoft Edge. It has not been tested on a real person's Mac or with external HDDs.
+
+1. Open `labdata-(version)-arm64.dmg`, move "Lab Data Catalog" to "Applications", and open it.
+2. When a warning appears, close it without moving the app to the Trash. In System Settings → Privacy & Security, press "Open Anyway", then open the app again.
+3. To quit, click the app's icon in the Dock and press "Quit" in the small window.
+
+Data is stored in `~/Library/Application Support/labdata`. To remove the app, quit it and move it from Applications to the Trash. Your data stays.
+
 - **Where to keep the computer**: keep the management computer in a locked room. We recommend turning on Windows encryption (BitLocker).
 - **Who can use it**: anyone signed in as the same Windows user can open the data files directly. Set up a Windows user that only the administrator uses.
 

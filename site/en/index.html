@@ -18,8 +18,9 @@
       <div class="top"><img src="../icon.svg" alt="" width="36" height="36">Lab Data Catalog <nav class="langs" aria-label="Language"><a href="../index.html" lang="ja">日本語</a><strong aria-current="page">English</strong></nav></div>
       <h1>Which HDD was that data on?</h1>
       <p>Search the files on HDDs sitting on your shelf, without plugging them in. Each result shows the HDD's ID, its owner and where it is kept.</p>
-      <a class="get" href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.4/labdata-setup-1.0.0-beta.4.exe">Download for Windows</a>
-      <p class="small">Free, for Windows 11 (64-bit). Version 1.0.0-beta.4 (beta)<br>Please read <a href="#install">how to install</a> and <a href="#beta">what has not been tested yet</a> first.</p>
+      <a class="get" href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.5/labdata-setup-1.0.0-beta.5.exe">Download for Windows</a>
+      <p class="small">Free, for Windows 11 (64-bit). Version 1.0.0-beta.5 (beta)<br>Please read <a href="#install">how to install</a> and <a href="#beta">what has not been tested yet</a> first.</p>
+      <p class="small"><a href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.5/labdata-1.0.0-beta.5-arm64.dmg">Download the Mac trial version</a> (Apple silicon; <a href="#mac">read this first</a>)</p>
     </div>
     <img class="view" src="search.png" width="1185" height="4036" alt="Search page. Typing JO15 lists the files with their HDD, owner and location">
   </div>
@@ -38,7 +39,7 @@
     <h2>How to install</h2>
     <p>You need Windows 11 (64-bit) and Microsoft Edge. Administrator rights are not needed.</p>
     <ol>
-      <li>Press "Download for Windows" above and open <code>labdata-setup-1.0.0-beta.4.exe</code>.</li>
+      <li>Press "Download for Windows" above and open <code>labdata-setup-1.0.0-beta.5.exe</code>.</li>
       <li>Follow the steps. "Lab Data Catalog" appears in the Start menu.</li>
       <li>Open the app and choose the administrator's login name, display name and password (at least 10 characters). You are ready when the search page appears.</li>
     </ol>
@@ -46,10 +47,21 @@
     <div class="warn">
       <h3>Windows will show a warning</h3>
       <p>The installer does not yet have a signature that proves who made it, so you may see "Windows protected your PC".</p>
-      <p>You can check the file before continuing. Run this in PowerShell, and compare the value with <code>SHA256SUMS.txt</code> on the <a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.4">release page</a>.</p>
-      <pre>Get-FileHash "$HOME\Downloads\labdata-setup-1.0.0-beta.4.exe"</pre>
+      <p>You can check the file before continuing. Run this in PowerShell, and compare the value with <code>SHA256SUMS.txt</code> on the <a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.5">release page</a>.</p>
+      <pre>Get-FileHash "$HOME\Downloads\labdata-setup-1.0.0-beta.5.exe"</pre>
       <p>If they match, choose "More info", then "Run anyway". If not, delete the file without opening it. On a work or school computer, ask its administrator first.</p>
     </div>
+    <h3 id="mac" class="after">Mac trial version</h3>
+    <p>Automated tests confirm that it opens, but <strong>it has not been tested on a real person's Mac or with external HDDs.</strong> Try it with an empty USB drive and made-up files.</p>
+    <p>You need a Mac with Apple silicon (M1 or later), macOS 13 or later, and Google Chrome or Microsoft Edge.</p>
+    <ol>
+      <li>Open <a href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.5/labdata-1.0.0-beta.5-arm64.dmg">labdata-1.0.0-beta.5-arm64.dmg</a> and move "Lab Data Catalog" to "Applications".</li>
+      <li>Open the app. It is not signed yet, so a warning appears. Close it without moving the app to the Trash.</li>
+      <li>To check the file, run this in Terminal and compare the value with <code>SHA256SUMS-mac.txt</code> on the <a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.5">release page</a>. If they differ, delete the file.
+        <pre>shasum -a 256 ~/Downloads/labdata-1.0.0-beta.5-arm64.dmg</pre></li>
+      <li>In System Settings → Privacy &amp; Security, press "Open Anyway", then open the app again.</li>
+    </ol>
+    <p>To quit, click the app's icon in the Dock and press "Quit" in the small window.</p>
   </div>
 </section>
 
@@ -101,16 +113,17 @@
 <section class="band" id="beta">
   <div class="in">
     <h2>What has not been tested yet</h2>
-    <p>This is a beta version. It has passed automated tests, and the developer has checked the main features by hand. These three things are still to be checked, so keep important records in another form too.</p>
+    <p>This is a beta version. It has passed automated tests, and the developer has checked the main features by hand. These four things are still to be checked, so keep important records in another form too.</p>
     <ul>
       <li>Reading large numbers of files from external HDDs</li>
+      <li>The Mac trial version on a real person's Mac</li>
       <li>Sharing on a real lab network</li>
       <li>Installation and restore by someone other than the developer</li>
     </ul>
     <h2 class="after">Questions</h2>
     <dl>
       <dt>Does it work on a Mac?</dt>
-      <dd>The app is for Windows only. A Mac version is being considered.</dd>
+      <dd>There is a <a href="#mac">trial version</a> for Macs with Apple silicon. To search only, a Mac can use sharing in a browser.</dd>
       <dt>How do I update?</dt>
       <dd>Make a backup on the "Backup" page, stop sharing, close the app, and open the new installer. Your data is kept.</dd>
       <dt>How do I remove the app?</dt>

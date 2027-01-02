@@ -25,7 +25,7 @@ from django.db import connection, connections
 from django.utils import timezone
 from django.utils.translation import gettext as tr
 
-from filelock import lock
+from filelock import lock, patiently
 
 from . import catalogfile, words
 from .catalogfile import BadCatalog
@@ -112,7 +112,7 @@ def _save(name: str, value: dict) -> None:
     folder().mkdir(parents=True, exist_ok=True)
     partial = folder() / (name + ".writing")
     partial.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
-    os.replace(partial, folder() / name)
+    patiently(lambda: os.replace(partial, folder() / name))
 
 
 def config() -> dict:
@@ -337,16 +337,6 @@ def run() -> dict:
         held.close()
 
 
-def _patiently(action) -> None:
-    """書いた直後のファイルは、ウイルス対策などが一瞬つかむことがある。少し待って、やり直す。"""
-    for _ in range(20):
-        try:
-            return action()
-        except PermissionError:
-            time.sleep(0.1)
-    action()
-
-
 def _write() -> tuple:
     c = config()
     where = Path(c["destination"])
@@ -364,10 +354,10 @@ def _write() -> tuple:
             manifest = _check(f, (folder() / "server.key").read_text(encoding="ascii"), catalogfile.read)
         if (where / name).exists():
             raise BackupError(tr("同じ名前の保存ファイルがあります。"))
-        _patiently(lambda: os.rename(partial, where / name))
+        patiently(lambda: os.rename(partial, where / name))
     finally:
         try:
-            _patiently(lambda: partial.unlink(missing_ok=True))
+            patiently(lambda: partial.unlink(missing_ok=True))
         except OSError:
             pass  # 媒体が外れた。次に成功したときに片付ける
     return manifest, name
@@ -507,7 +497,7 @@ def switch() -> None:
     _save("status.json", {})
     partial = Path(settings.DATA_DIR) / "active-db.writing"
     partial.write_text(f"restored/{p['name']}", encoding="ascii")
-    os.replace(partial, Path(settings.DATA_DIR) / "active-db")
+    patiently(lambda: os.replace(partial, Path(settings.DATA_DIR) / "active-db"))
     (folder() / "restore.json").unlink(missing_ok=True)
 
 

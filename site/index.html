@@ -18,8 +18,9 @@
       <div class="top"><img src="icon.svg" alt="" width="36" height="36">ラボのデータ管理 <nav class="langs" aria-label="言語"><strong aria-current="page">日本語</strong><a href="en/index.html" lang="en">English</a></nav></div>
       <h1>あのデータ、どのHDDに入れた？</h1>
       <p>棚にしまったHDDの中身を、つながずに検索できます。見つかったファイルごとに、HDDのID、担当者、置き場所が出ます。</p>
-      <a class="get" href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.4/labdata-setup-1.0.0-beta.4.exe">Windows用をダウンロード</a>
-      <p class="small">無料、Windows 11（64ビット）用。版 1.0.0-beta.4（ベータ版）<br><a href="#install">入れ方</a>と、<a href="#beta">まだ確かめていないこと</a>を先に読んでください。</p>
+      <a class="get" href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.5/labdata-setup-1.0.0-beta.5.exe">Windows用をダウンロード</a>
+      <p class="small">無料、Windows 11（64ビット）用。版 1.0.0-beta.5（ベータ版）<br><a href="#install">入れ方</a>と、<a href="#beta">まだ確かめていないこと</a>を先に読んでください。</p>
+      <p class="small"><a href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.5/labdata-1.0.0-beta.5-arm64.dmg">Mac用の試作版をダウンロード</a>（Appleシリコン用。<a href="#mac">先に読むこと</a>）</p>
     </div>
     <img class="view" src="search.png" width="1185" height="1435" alt="検索の画面。run0 と入れると、ファイル名と、入っているHDD、担当者、置き場所が並ぶ">
   </div>
@@ -38,7 +39,7 @@
     <h2>入れ方</h2>
     <p>必要なもの：Windows 11（64ビット）と、Microsoft Edge。管理者の権限は要りません。</p>
     <ol>
-      <li>上の「Windows用をダウンロード」を押し、<code>labdata-setup-1.0.0-beta.4.exe</code> を開きます。</li>
+      <li>上の「Windows用をダウンロード」を押し、<code>labdata-setup-1.0.0-beta.5.exe</code> を開きます。</li>
       <li>画面の案内に沿って進めると、スタートメニューに「ラボのデータ管理」ができます。</li>
       <li>アプリを開き、管理する人のログイン名、表示名、パスワード（10文字以上）を決めます。検索の画面が出たら完了です。</li>
     </ol>
@@ -46,10 +47,21 @@
     <div class="warn">
       <h3>Windowsの警告が出ます</h3>
       <p>このインストーラーには、作った人を証明する署名をまだ付けていません。そのため「WindowsによってPCが保護されました」と出ることがあります。</p>
-      <p>続ける前に、正しいファイルかを確かめられます。PowerShellで次を実行し、<a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.4">配布のページ</a>の <code>SHA256SUMS.txt</code> と同じ値かを見ます。</p>
-      <pre>Get-FileHash "$HOME\Downloads\labdata-setup-1.0.0-beta.4.exe"</pre>
+      <p>続ける前に、正しいファイルかを確かめられます。PowerShellで次を実行し、<a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.5">配布のページ</a>の <code>SHA256SUMS.txt</code> と同じ値かを見ます。</p>
+      <pre>Get-FileHash "$HOME\Downloads\labdata-setup-1.0.0-beta.5.exe"</pre>
       <p>値が同じなら、「詳細情報」→「実行」で進みます。違うときは、開かずに消してください。職場や学校のパソコンでは、先に管理者に確かめてください。</p>
     </div>
+    <h3 id="mac" class="after">Mac用の試作版</h3>
+    <p>自動の試験では開くことを確かめましたが、<strong>本物のMacと外付けHDDでは、まだ確かめていません。</strong>試すときは、空のUSBメモリと架空のファイルを使ってください。</p>
+    <p>必要なもの：Appleシリコン（M1以降）のMac、macOS 13以降、Google ChromeかMicrosoft Edge。</p>
+    <ol>
+      <li><a href="https://github.com/HMYamano/labdata-catalog/releases/download/v1.0.0-beta.5/labdata-1.0.0-beta.5-arm64.dmg">labdata-1.0.0-beta.5-arm64.dmg</a> を開き、「Lab Data Catalog」を「Applications」に移します。</li>
+      <li>アプリを開きます。署名がまだないので、警告が出ます。ゴミ箱に入れずに閉じます。</li>
+      <li>正しいファイルかを確かめるときは、ターミナルで次を実行し、<a href="https://github.com/HMYamano/labdata-catalog/releases/tag/v1.0.0-beta.5">配布のページ</a>の <code>SHA256SUMS-mac.txt</code> と比べます。違うときは、開かずに消してください。
+        <pre>shasum -a 256 ~/Downloads/labdata-1.0.0-beta.5-arm64.dmg</pre></li>
+      <li>「システム設定」→「プライバシーとセキュリティ」の「このまま開く」を押し、もう一度開きます。</li>
+    </ol>
+    <p>終わるときは、Dockのアイコンを押すと出る小さな窓の「終了」を押します。</p>
   </div>
 </section>
 
@@ -101,16 +113,17 @@
 <section class="band" id="beta">
   <div class="in">
     <h2>まだ確かめていないこと</h2>
-    <p>自動の試験と、作った人による主な操作の確認を行ったベータ版です。次の3つは、これから確かめます。大切な記録は、別の方法でも残してください。</p>
+    <p>自動の試験と、作った人による主な操作の確認を行ったベータ版です。次の4つは、これから確かめます。大切な記録は、別の方法でも残してください。</p>
     <ul>
       <li>外付けHDDでの大量の読み取り</li>
+      <li>Mac用の試作版の、本物のMacでの動き</li>
       <li>実際の研究室のネットワークでの共有</li>
       <li>作った人以外による、導入と復元</li>
     </ul>
     <h2 class="after">よくある質問</h2>
     <dl>
       <dt>Macで使えますか？</dt>
-      <dd>アプリはWindows用だけです。Mac版は検討中です。</dd>
+      <dd><a href="#mac">試作版</a>があります。Appleシリコンのパソコン用です。検索だけなら、共有を使ってブラウザから見られます。</dd>
       <dt>新しい版にするには？</dt>
       <dd>「保存」で保存してから、共有を止めてアプリを閉じ、新しいインストーラーを開きます。登録したデータは残ります。</dd>
       <dt>アプリを消すには？</dt>

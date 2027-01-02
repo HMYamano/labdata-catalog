@@ -347,6 +347,23 @@ class ScreenTest(BackupCase):
         with mock.patch.object(backup.os.path, "ismount", lambda p: Path(p) == self.media), self.assertRaises(backup.BackupError):
             backup.set_destination(str(self.media))
 
+    def test_T07_settings_are_saved_even_if_the_file_is_busy_for_a_moment(self):
+        """Windowsでは、ウイルス対策などが開いている一瞬、ファイルを入れ替えられない。"""
+        real, left = os.replace, [1, 1]
+
+        def busy(a, b):
+            if left:
+                left.pop()
+                raise PermissionError(13, "x")
+            real(a, b)
+
+        with mock.patch("os.replace", busy):
+            backup.set_destination(str(self.media))
+        self.assertEqual(backup.config()["destination"], str(self.media))
+        with mock.patch("filelock.TRIES", 2), mock.patch("os.replace", side_effect=PermissionError(13, "x")), \
+                self.assertRaises(PermissionError):  # ずっと使われていれば、失敗として伝える
+            backup.set_destination(str(self.media))
+
     def test_T07_same_media_is_told_from_the_device(self):
         backup.set_destination(str(self.media))
         self.assertTrue(backup.same_drive())

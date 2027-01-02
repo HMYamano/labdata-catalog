@@ -19,7 +19,7 @@ from pathlib import Path
 from django.conf import settings
 from django.utils.translation import gettext as tr
 
-from filelock import lock
+from filelock import lock, patiently
 
 from . import words
 
@@ -63,7 +63,7 @@ def _write(name: str, data: bytes) -> None:
     path = folder() / name
     partial = path.with_name(name + ".writing")
     partial.write_bytes(data)
-    os.replace(partial, path)
+    patiently(lambda: os.replace(partial, path))
 
 
 def parse(host: str, address: str, port, allow: str) -> dict:
