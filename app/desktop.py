@@ -187,6 +187,7 @@ class Panel:
     def __init__(self, root, reopen, leave):
         from tkinter import ttk
 
+        self.root = root
         root.title(TITLE)
         root.resizable(False, False)
         box = ttk.Frame(root, padding=20)
@@ -200,7 +201,13 @@ class Panel:
         root.protocol("WM_DELETE_WINDOW", leave)
         if MAC:  # メニューの「終了」と、Dockのアイコンを押したとき
             root.createcommand("::tk::mac::Quit", leave)
-            root.createcommand("::tk::mac::ReopenApplication", reopen)
+            root.createcommand("::tk::mac::ReopenApplication", self.show)
+
+    def show(self) -> None:
+        """小さな窓を出す。いつも手前には置かない（ブラウザの画面を隠さないため）。"""
+        self.root.attributes("-topmost", False)
+        self.root.deiconify()
+        self.root.lift()
 
 
 def main() -> int:
@@ -234,16 +241,17 @@ def main() -> int:
 
         def ask():
             if MAC:  # ブラウザの後ろに隠れないように、前に出す
+                root.attributes("-topmost", True)
                 root.lift()
                 root.focus_force()
+                root.after(1000, lambda: root.attributes("-topmost", False))
             return filedialog.askdirectory(parent=root, mustexist=True, title=say("読み取るHDDかフォルダを選ぶ", "Choose the HDD or folder to read"))
 
         local_scan.picker = Picker(root, ask)
         server, url = start_server()
         if MAC:
             browser = Browser(lambda: open_window(edge, ticket_url(url), data / "edge"))
-            Panel(root, browser.open, root.quit)
-            root.deiconify()
+            Panel(root, browser.open, root.quit).show()
             browser.open()
             root.mainloop()
             browser.close()

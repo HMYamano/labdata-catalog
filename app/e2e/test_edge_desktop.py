@@ -119,6 +119,9 @@ class WindowTest(unittest.TestCase):
         panel.end.invoke()
         root.tk.call(root.protocol("WM_DELETE_WINDOW"))  # 窓の閉じるボタン
         self.assertEqual(calls, ["open", "quit", "quit"])
+        root.attributes("-topmost", True)
+        panel.show()  # Dockのアイコンを押したとき。画面は増やさず、小さな窓を出すだけ
+        self.assertEqual((root.state(), root.attributes("-topmost"), len(calls)), ("normal", 0, 3))
 
     def test_C5_browser_is_started_again_only_when_it_is_gone(self):
         first, later = mock.Mock(), mock.Mock()
